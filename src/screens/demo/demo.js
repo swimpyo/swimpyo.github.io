@@ -2,9 +2,10 @@
 // 흐름은 docs/demo-flow.md. 실제 알림이나 서버 전송은 없고, 답한 내용은 이 기기(store)에만 저장해요.
 //
 //  1 출근 전   → 푸시 → 근무 전 체크 (#precheck?from=demo)
-//  2 근무 중   → 푸시 → 반응속도 테스트 (#midcheck?from=demo)
-//  3 근무 끝   → 푸시(예정보다 늦어짐) → 근무 종료 + 연장 근무 안내 (#shiftend?from=demo&over=30)
-//  4 근무 밖   → 계획(getDayPlan)대로 관리 푸시가 차례로 → 완료했어요 / 할 수 없어요 → 저장
+//  2 입항 지연 → 푸시 → 근무 변동, 누르는 즉시 잘 시각·피로 다시 계산 (#adjust?from=demo&eta=1)
+//  3 근무 중   → 푸시 → 반응속도 테스트 (#midcheck?from=demo)
+//  4 근무 끝   → 푸시(예정보다 늦어짐) → 근무 종료 + 연장 근무 안내 (#shiftend?from=demo&over=30)
+//  5 근무 밖   → 계획(getDayPlan)대로 관리 푸시가 차례로 → 완료했어요 / 할 수 없어요 → 저장
 import { go } from '../../core/router.js';
 import { load, addCare } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
@@ -13,6 +14,9 @@ import { shiftRange, addMin, fmtTime, fmtDay, toISO, hoursBetween } from '../../
 import { loadStyle } from '../../ui/funnel.js';
 import { logo, icon } from '../../ui/icons.js';
 import { artFor, moon } from '../../ui/art.js';
+import { EVIDENCE, EVIDENCE_NOTE } from '../../data/evidence.js';
+import { portStatus } from '../../data/port.js';
+import { planRange } from '../../core/time.js';
 
 loadStyle(new URL('./demo.css', import.meta.url));
 
@@ -27,12 +31,14 @@ const CARE = {
   sleep:    { title: '이제 잘 시간이에요', body: (c) => `방을 어둡게 하고 휴대폰은 내려 둬요. ${Math.round(hoursBetween(c.start, c.end) * 10) / 10}시간 자면 다음 근무가 편해요` },
   sun:      { title: '일어났으면 햇빛을 쬐어요', body: '밖에서 30분쯤 햇빛을 보면 몸 시계가 낮에 맞춰져요' },
   nap:      { title: '출근 전 낮잠 시간이에요', body: '한 시간 안으로 짧게 자요. 일어나면 바로 몸을 움직여요' },
+  screen:   { title: '휴대폰은 이제 내려 둬요', body: '30분 뒤 잘 시간이에요. 화면 빛은 잠드는 걸 늦춰요' },
 };
 
 function buildScenes(state) {
   const now = new Date();
   const shift = nextShift(state) || { date: toISO(now).slice(0, 10), start: '21:00', end: '08:00', type: 'N' };
   const { start, end } = shiftRange(shift);
+  const port = portStatus(shift);
   const endAt = addMin(end, OVER_MIN);
   // 근무를 마친 뒤의 관리 계획: 그다음 근무를 기준으로 거꾸로 계산해요 (없으면 같은 근무를 다음 날로 가정)
   const after = state.shifts.find((s) => s.type !== 'OFF' && s.date > shift.date)
@@ -47,6 +53,8 @@ function buildScenes(state) {
   return [
     { key: 'pre', label: '출근 전', at: addMin(start, -60),
       push: { title: `${shift.type} 근무 1시간 전이에요`, body: '출근 전에 컨디션을 확인해요. 30초면 끝나요', to: '/precheck?from=demo' } },
+    { key: 'delay', label: '입항 지연', at: addMin(planRange(shift).start, -40),
+      push: { title: `입항이 ${port.lateMin}분 늦어져요`, body: `${port.vessel} 앞 배 하역이 늦어졌어요. 퇴근과 잘 시각을 다시 계산할게요`, to: '/adjust?from=demo&eta=1', urgent: true } },
     { key: 'mid', label: '근무 중', at: addMin(start, Math.round(hoursBetween(start, end) * 30)),
       push: { title: '잠깐, 반응속도를 확인할 시간이에요', body: '초록색이 되면 누르기. 다섯 번이면 끝나요', to: '/midcheck?from=demo', urgent: true } },
     { key: 'end', label: '근무 끝', at: endAt,
@@ -83,7 +91,7 @@ export default function demo(root) {
         ${allCareDone ? `<p class="lock-hint">오늘 관리 알림에 모두 답했어요 · 기록 ${answered}개</p>` : ''}
       </section>
       <nav class="demo-bar" aria-label="시연 장면">
-        ${scenes.map((s, i) => `<button data-scene="${i}" ${i === progress.scene ? 'aria-current="step"' : ''}><i>${i + 1}</i>${s.label}</button>`).join('')}
+        ${scenes.map((s, i) => `<button data-scene="${i}" aria-label="${i + 1} ${s.label}" ${i === progress.scene ? 'aria-current="step"' : ''}><i>${i + 1}</i><span>${s.label}</span></button>`).join('')}
         <button data-exit aria-label="시연 끝내기">${icon('close', 18)}</button>
       </nav>`;
     root.querySelectorAll('[data-scene]').forEach((b) => { b.onclick = () => { progress.scene = Number(b.dataset.scene); progress.careAt = 0; progress.opened.delete(scenes[progress.scene].key); draw(); }; });
@@ -111,10 +119,11 @@ export default function demo(root) {
     clear();
     const sheet = document.createElement('div');
     sheet.className = 'care-backdrop';
-    sheet.innerHTML = `<article class="care ${c.kind === 'sleep' || c.kind === 'nap' || c.kind === 'light' ? 'night' : ''}" role="dialog" aria-modal="true" aria-label="${c.title}">
+    sheet.innerHTML = `<article class="care ${['sleep', 'nap', 'light', 'screen'].includes(c.kind) ? 'night' : ''}" role="dialog" aria-modal="true" aria-label="${c.title}">
       <div class="care-art">${artFor(c.kind, 120)}</div>
       <p class="care-time">${clock(c.at)}${c.card.end ? ` – ${clock(c.card.end)}` : ''}</p>
       <h1>${c.title}</h1><p class="care-body">${c.body}</p>
+      ${EVIDENCE[c.kind] ? `<details class="care-why"><summary>왜 이렇게 해요?</summary><p>${EVIDENCE[c.kind]}</p><small>${EVIDENCE_NOTE}</small></details>` : ''}
       <div class="care-acts">
         <button class="btn" data-a="done">완료했어요</button>
         <button class="btn light" data-a="skip">할 수 없어요</button>

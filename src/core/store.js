@@ -61,5 +61,11 @@ export const addRequest = (req) => update((s) => {
 });
 /** 컨디션 관리 알림(빛 줄이기·수면·카페인 등)에 "완료했어요/할 수 없어요"로 답한 기록 */
 export const addCare = (item) => update((s) => { s.care = (s.care || []).concat([item]); });
+/** 입항 지연·작업 연장. 근무표의 그 근무(date)에 delayMin·extendMin 을 적어요. 0 이면 지워요. */
+export const adjustShift = (date, patch) => update((s) => {
+  const shift = s.shifts.find((x) => x.date === date);
+  if (!shift) return;
+  Object.entries(patch).forEach(([k, v]) => { if (v) shift[k] = v; else delete shift[k]; });
+});
 export const setSettings = (patch) => update((s) => { Object.assign(s.settings, patch); });
 export const resetAll = () => save(empty());

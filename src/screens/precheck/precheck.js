@@ -1,15 +1,19 @@
-// 근무 전 체크: 수면 확인 → 졸림 → 몸 상태 → 결과. 담당: B
+// 근무 전 체크: 수면 확인 → 졸림 → 바로 쉬어야 할 신호 → 몸 피로 → 결과. 담당: B
+// 몸 피로 문항과 점수는 docs/field-features.md (팀 가정). 부두 날씨는 src/data/port.js 에서 받아요.
 // ★ 본보기 화면이에요. 다른 퍼널(근무 중, 근무 종료)도 이 모양을 따라 만들어요.
-import { renderQuestion, renderResult } from '../../ui/funnel.js';
+import { renderQuestion, renderResult, loadStyle } from '../../ui/funnel.js';
 import { go, homePath } from '../../core/router.js';
 import { load, addCheck } from '../../core/store.js';
-import { getPreFatigue, LEVEL_LABEL } from '../../core/fatigue.js';
+import { getPreFatigue, LEVEL_LABEL, BODY_ITEMS } from '../../core/fatigue.js';
+import { portStatus } from '../../data/port.js';
 import { nextShift, sleepSinceLastShift, consecutiveNights, restBefore } from '../../core/selectors.js';
 import { toISO } from '../../core/time.js';
 import { SLEEPINESS_5 } from '../../data/scales.js';
 import { recordSleep } from '../../salus/sleep-records.js';
 
-const TOTAL = 3;
+loadStyle(new URL('./precheck.css', import.meta.url));
+
+const TOTAL = 4;
 const SLEEPINESS = SLEEPINESS_5;   // 근무 종료와 같은 척도 (src/data/scales.js)
 const TITLE = {
   green: '오늘 컨디션 좋아요.\n안전하게 일해요',
@@ -18,9 +22,10 @@ const TITLE = {
 };
 const SUB = {
   green: '휴식 시간에 한 번 더 물어볼게요',
-  yellow: '휴식 시간에 한 번 더 물어볼게요',
-  red: '교대나 업무 조정을 요청할 수 있어요. 요청해도 평가와 급여에 영향이 없어요',
+  yellow: '수량·로트·파손은 한 번 더 확인해요. 휴식 때 다시 물어볼게요',
+  red: '혼자 판단하지 말고 2인 교차 검수를 요청해요. 요청해도 평가와 급여에 영향이 없어요',
 };
+const DIZZY = { title: '지금은 쉬어야 해요', sub: '무리하지 말고 관리자에게 알리거나 의료기관 상담을 받아 주세요' };
 
 export default function precheck(root) {
   const state = load();
@@ -95,16 +100,41 @@ export default function precheck(root) {
     onBack: step1, onClose: close,
   });
 
-  // 3단계: 몸 상태
+  // 3단계: 바로 쉬어야 할 신호부터 걸러요. "예"면 점수와 상관없이 위험
+  answers.body = { dizzy: false, items: {} };
   const step3 = () => renderQuestion(root, {
-    step: 3, total: TOTAL, title: '몸은 괜찮아요?',
+    step: 3, total: TOTAL, title: '어지럽거나\n가슴이 답답한가요?',
     options: [
-      { value: false, label: '괜찮아요' },
-      { value: true, label: '불편한 곳이 있어요', note: '두통, 근육통, 감기 기운 등' },
+      { value: false, label: '아니요' },
+      { value: true, label: '예' },
     ],
-    onPick: (v) => { answers.bodyIssue = v; result(); },
+    onPick: (v) => { answers.body.dizzy = v; if (v) result(); else step4(); },
     onBack: step2, onClose: close,
   });
+
+  // 4단계: 몸 피로. 해당하는 것만 조금·많이로 골라요 (한 질문, 한 화면)
+  const step4 = () => {
+    const items = answers.body.items;
+    const n = () => Object.values(items).filter(Boolean).length;
+    renderQuestion(root, {
+      step: 4, total: TOTAL, title: '몸에서 느껴지는 걸\n골라 주세요', sub: '없으면 아래 버튼만 눌러요',
+      body: `<div class="body-list">${BODY_ITEMS.map((b) => `
+        <div class="body-row"><span>${b.label}</span>
+          <span class="body-seg">${[1, 2].map((v) => `<button data-k="${b.key}" data-v="${v}" aria-pressed="${items[b.key] === v}">${v === 1 ? '조금' : '많이'}</button>`).join('')}</span>
+        </div>`).join('')}</div>`,
+      primary: { label: n() ? `${n()}개 골랐어요` : '해당 없어요', onClick: result },
+      onBack: step3, onClose: close,
+    });
+    root.querySelectorAll('.body-seg button').forEach((b) => {
+      b.onclick = () => {
+        const v = Number(b.dataset.v);
+        items[b.dataset.k] = items[b.dataset.k] === v ? 0 : v;
+        const top = root.querySelector('.body-list').scrollTop;
+        step4();
+        root.querySelector('.body-list').scrollTop = top;
+      };
+    });
+  };
 
   // 결과: 색 하나 + 한 줄. 근거는 "왜?" 를 눌러야 보여요.
   const result = () => {
@@ -112,11 +142,13 @@ export default function precheck(root) {
       ...answers,
       restHours: shift ? restBefore(state, shift) : null,
       consecutiveNights: consecutiveNights(state, shift),
+      weather: shift ? portStatus(shift) : null,
     });
+    const dizzy = answers.body.dizzy;
     addCheck({ at: toISO(new Date()), kind: 'pre', level: judged.level, answers });
     renderResult(root, {
       level: judged.level, label: LEVEL_LABEL[judged.level],
-      title: TITLE[judged.level], sub: SUB[judged.level],
+      title: dizzy ? DIZZY.title : TITLE[judged.level], sub: dizzy ? DIZZY.sub : SUB[judged.level],
       primary: { label: '확인', onClick: close },
       why: { label: `왜 ${LEVEL_LABEL[judged.level]}인가요?`, reasons: judged.reasons },
     });

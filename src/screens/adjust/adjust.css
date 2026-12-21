@@ -1,0 +1,31 @@
+/* 근무 변동 화면. 담당: A. 색은 tokens.css 변수만 써요. */
+.adjust { overflow-y: auto; }
+.adjust .q h1 { white-space: pre-line; }
+.port { margin: 4px 20px 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 1.5; }
+.port p { margin: 0; }
+.port-head { display: flex; align-items: center; gap: 6px; color: var(--sub); font-size: 13px; }
+.port-eta { margin-top: 6px !important; font-size: 16px; }
+.port-eta b { font-weight: normal; font-size: 20px; }
+.port-eta span { display: block; font-size: 13px; color: var(--level-red-ink); }
+.port-env { color: var(--sub); font-size: 13px; margin-top: 2px !important; }
+.port .link { margin-top: 6px; padding: 0; min-height: 36px; }
+.adj-group { padding: 16px 20px 0; }
+.adj-group h2 { margin: 0 0 8px; font-size: 15px; color: var(--sub); letter-spacing: .04em; }
+.adj-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.adj-chip { flex: 1; min-width: 72px; min-height: 48px; border: 0; border-radius: var(--r-sm); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; box-shadow: inset 0 0 0 1px var(--line); }
+.adj-chip[aria-pressed="true"] { background: var(--ink); color: var(--night-ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.adj-result { margin: 18px 20px 0; padding: 16px; border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--line); }
+.adj-result.yellow { background: var(--level-yellow); }
+.adj-result.red { background: var(--level-red); }
+.adj-result .badge { display: inline-block; width: auto; height: auto; margin: 0; padding: 3px 12px; border-radius: 999px; font-size: 14px; background: var(--surface); outline: 0; box-shadow: inset 0 0 0 1px currentColor; }
+.adj-line { margin: 8px 0 10px; font-size: 18px; line-height: 1.4; }
+.adj-result dl { margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.adj-result dl div { display: flex; justify-content: space-between; gap: 8px; }
+.adj-result dt { color: var(--sub); }
+.adj-result.yellow dt, .adj-result.red dt { color: var(--ink); opacity: .75; }
+.adj-result dd { margin: 0; text-align: right; }
+.adj-result s { opacity: .55; }
+.adj-result small { opacity: .75; }
+.adj-why { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }

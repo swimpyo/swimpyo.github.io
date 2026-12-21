@@ -6,14 +6,16 @@
 ## 저장되는 데이터
 ```js
 {
-  shifts: [ { date: '2026-12-22', start: '21:00', end: '06:00', type: 'N', actualEnd?: '2026-12-23T06:40' } ],
+  shifts: [ { date: '2026-12-22', start: '21:00', end: '06:00', type: 'N', actualEnd?: '2026-12-23T06:40', delayMin?: 70, extendMin?: 60 } ],
   //   type: 'D' | 'E' | 'N' | 'OFF'   end 가 start 보다 이르면 다음 날
+  //   delayMin: 입항 지연 (시작·끝을 함께 미뤄요), extendMin: 작업 연장 (끝만 미뤄요). shiftRange()가 반영해요 (adjustShift)
   sleeps: [ { start: '2026-12-22T07:40', end: '2026-12-22T12:40', nap: false } ],
   checks: [ { at: '2026-12-22T20:05', kind: 'pre' | 'mid', level: 'green' | 'yellow' | 'red', answers: {...} } ],
+  //   pre answers: { sleepHours, sleepiness, body: { dizzy: boolean, items: { legs|heavy|cold|eyes|focus|nausea: 0|1|2 } } }
   reports: [ { date: '2026-12-22', endAt: '2026-12-23T06:30', overtimeMin: 30, rest: '정상' | '지연' | '누락', restDelay: 0,
                sleepinessBefore: 3, sleepinessAfter: 5 } ],          // 근무 종료 기록 (date = 근무 시작일)
   requests: [ { id, date: '2026-12-22', field: 'end' | 'intensity' | 'rest', value, reason, status: '대기', at } ], // 근태 정정 요청
-  care: [ { at: '2026-12-22T08:10', kind: 'light' | 'sleep' | 'nap' | 'caffeine' | 'sun', title, answer: 'done' | 'skip' } ], // 관리 알림 응답 (addCare)
+  care: [ { at: '2026-12-22T08:10', kind: 'light' | 'screen' | 'sleep' | 'nap' | 'caffeine' | 'coffee' | 'sun', title, answer: 'done' | 'skip' } ], // 관리 알림 응답 (addCare)
   profile: { prepMin: 60, commuteMin: 30, windDownMin: 60, baselineMs: 285 },
   settings: { cards: { sleep: true, light: true, caffeine: true, nap: true }, maxPushPerDay: 8, share: null | true | false }  // share: 익명 집계 참여
 }
@@ -22,7 +24,7 @@
 ## 공통 함수
 | 파일 | 함수 | 하는 일 |
 |---|---|---|
-| core/store.js | `load()`, `update(fn)`, `addShift()`, `addSleep()`, `addCheck()`, `addReport()`, `addRequest()`, `setSettings()` | 읽기·쓰기 (`addSleep`은 겹치는 기록을 새 기록으로 바꿔요) |
+| core/store.js | `load()`, `update(fn)`, `addShift()`, `addSleep()`, `addCheck()`, `addReport()`, `addRequest()`, `addCare()`, `adjustShift(date, {delayMin, extendMin})`, `setSettings()` | 읽기·쓰기 (`addSleep`은 겹치는 기록을 새 기록으로 바꿔요) |
 | core/time.js | `shiftRange(shift)` | 근무의 실제 시작·끝 (자정 넘김 처리) |
 | | `fmtTime(date)`, `fmtDay(date)` | 화면 표기 |
 | core/selectors.js | `nextShift()`, `lastShift()`, `sleepSinceLastShift()`, `consecutiveNights()`, `restBefore()` | 자주 쓰는 값 |

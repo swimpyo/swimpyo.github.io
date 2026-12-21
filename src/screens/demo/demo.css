@@ -56,3 +56,11 @@
 .care.night .care-status svg { color: var(--brand); }
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes cardUp { from { transform: translateY(24px); opacity: 0; } }
+/* 관리 카드 "왜?" 근거 (접혀 있다가 펼쳐요) */
+.care-why { margin: 6px 0 0; font-size: 13px; line-height: 1.6; text-align: left; }
+.care-why summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; opacity: .85; min-height: 32px; list-style: none; text-align: center; }
+.care-why summary::-webkit-details-marker { display: none; }
+.care-why p { margin: 6px 0 2px; }
+.care-why small { opacity: .7; }
+/* 장면이 5개라 좁은 화면에선 지금 장면만 이름을 보이고 나머지는 번호만 */
+.demo-bar button:not([aria-current="step"]):not([data-exit]) span { display: none; }
