@@ -1,0 +1,19 @@
+/* 근무 중 체크 전용 스타일. 담당: B. 색은 tokens.css 변수만 써요. */
+.rx-wrap { flex: 1; display: flex; flex-direction: column; padding: 24px 24px 28px; gap: 14px; }
+.rx-pad { flex: 1; min-height: 300px; width: 100%; border: 0; border-radius: var(--r-lg); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; transition: background .12s; }
+.rx-pad b { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+.rx-pad small { font-size: 15px; opacity: .85; }
+.rx-pad.idle { background: var(--navy); color: var(--surface); }
+.rx-pad.wait { background: var(--surface-2); color: var(--sub); }
+.rx-pad.go { background: var(--go); color: var(--surface); }
+.rx-pad.go b { font-size: 44px; }
+.rx-pad.hit { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.rx-pad.hit b { font-size: 56px; font-variant-numeric: tabular-nums; }
+.rx-pad.early { background: var(--level-yellow); color: var(--level-yellow-ink); }
+.rx-pad.miss { background: var(--surface); color: var(--sub); border: 1px solid var(--line); }
+.rx-dots { display: flex; gap: 8px; justify-content: center; }
+.rx-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.rx-dots i.on { background: var(--brand-deep); }
+.funnel:has(.rx-wrap) .spacer { display: none; }   /* 반응속도 판이 남는 공간을 다 써요 */

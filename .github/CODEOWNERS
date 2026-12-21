@@ -1,0 +1,19 @@
+# 폴더마다 담당자를 정해 두면, 그 폴더를 고친 PR에 담당자가 자동으로 리뷰어로 들어가요.
+# 사용법: 아래 줄 앞의 # 를 지우고, 예시 아이디를 팀원의 실제 GitHub 아이디로 바꾸세요.
+# (아이디 앞에는 골뱅이 기호를 붙여요. 예: 골뱅이+hong-gildong)
+#
+# *                         <A의-GitHub-아이디>
+# /src/core/                <A의-GitHub-아이디>
+# /src/ui/                  <A의-GitHub-아이디>
+# /src/screens/routes.js    <A의-GitHub-아이디>
+# /src/screens/precheck/    <B의-GitHub-아이디>
+# /src/screens/midcheck/    <B의-GitHub-아이디>
+# /src/screens/sleep/       <B의-GitHub-아이디>
+# /src/screens/today/       <C의-GitHub-아이디>
+# /src/screens/settings/    <C의-GitHub-아이디>
+# /src/core/notify.js       <C의-GitHub-아이디>
+# /src/screens/roster/      <D의-GitHub-아이디>
+# /src/screens/shiftend/    <D의-GitHub-아이디>
+# /src/screens/correction/  <D의-GitHub-아이디>
+# /src/screens/week/        <E의-GitHub-아이디>
+# /admin/                   <E의-GitHub-아이디>

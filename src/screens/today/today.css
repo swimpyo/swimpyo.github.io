@@ -1,0 +1,48 @@
+/* 오늘 탭 전용 스타일. 담당: C. 색은 tokens.css 변수만 써요. */
+.today { flex: 1; display: flex; flex-direction: column; transition: background .3s; }
+.today.dark { background: var(--surface-2); }
+.today.warm { background: var(--bg); }
+.today-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 0; }
+.today-tools { display: flex; }
+.today-brand { padding: 16px 12px 0 20px; display: flex; align-items: center; justify-content: space-between; }
+.today-top { padding-top: 8px; }
+.chip { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 999px; }
+.goal { margin: 8px 20px 0; font-size: 12px; color: var(--sub); }
+.goal b { color: var(--brand-deep); }
+.deck { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 24px 4px; }
+.card { width: 262px; min-height: 380px; border-radius: var(--r-lg); background: var(--surface); padding: 24px; display: flex; flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.card.night { background: var(--night-card); color: #fff; }
+.card .art { flex: 1; display: grid; place-items: center; opacity: .9; }
+.card .kind { font-size: 22px; font-weight: 700; }
+.card .time { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+.card .until { font-size: 14px; opacity: .75; }
+.card .btn { margin-top: 18px; }
+.dots { display: flex; gap: 6px; justify-content: center; padding-bottom: 16px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
+.dots i.on { width: 18px; background: var(--brand-deep); }
+.card.night svg { color: var(--brand); }
+.see-all { align-self: center; margin-bottom: 12px; }
+.today-end { margin: 12px 16px 0; min-height: 64px; padding: 12px 16px; border-radius: var(--r-md); background: var(--navy); color: var(--surface);
+  border: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+.today-end span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.today-end b { font-size: 16px; }
+.today-end small { font-size: 12px; opacity: .85; }
+.today-end svg { color: var(--brand); }
+/* 수면 기록 (2026-12-21) */
+.rec { display: flex; flex-direction: column; }
+.rec-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.rec-row button { flex: 1; min-height: 44px; border: 0; background: none; color: inherit; opacity: .85; font-size: 14px; text-decoration: underline; }
+.rec-done { display: flex; align-items: center; gap: 6px; margin: 18px 0 0; font-size: 14px; font-weight: 700; }
+.rec-hint { margin: 18px 0 0; font-size: 13px; opacity: .7; }
+.rec-sub { margin: 0 0 14px; font-size: 13px; color: var(--sub); }
+.rec-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rec-times label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--sub); }
+.rec-times input { height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 12px; font: inherit; font-size: 18px; color: var(--ink); background: var(--surface); }
+.rec-err { min-height: 20px; margin: 8px 0; font-size: 13px; color: var(--level-red-ink); }
+/* 햇빛 확인 (2026-12-21) */
+.card { position: relative; }
+.demo-tag { position: absolute; top: 16px; right: 18px; font-size: 10px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; background: var(--surface); }
+.sun-msg { margin: 10px 0 0; min-height: 20px; font-size: 14px; line-height: 1.5; font-weight: 500; }
+.sun-guide { margin: 8px 0 0; font-size: 13px; color: var(--sub); }
+.card .btn[disabled] { opacity: .6; cursor: progress; }

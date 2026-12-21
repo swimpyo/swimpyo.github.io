@@ -1,0 +1,41 @@
+/* 주간 탭 전용 스타일. 담당: E. 색은 tokens.css 변수만 써요. */
+.wk { flex: 1; display: flex; flex-direction: column; }
+.wk-head { padding: 20px 24px 0; display: flex; align-items: baseline; justify-content: space-between; }
+.wk-head h1 { margin: 0; font-size: 26px; }
+.wk-head span { font-size: 13px; color: var(--sub); }
+.wk-warn { margin: 16px 24px 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+
+.wk-chart { position: relative; margin: 28px 16px 0; display: grid; grid-template-columns: repeat(7, 1fr);
+  --track: 200px; }
+.wk-plot { position: absolute; left: 0; right: 0; top: 0; height: var(--track); pointer-events: none; z-index: 1; }
+.wk-goal { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--sub); }
+.wk-goal span { position: absolute; right: 0; top: -20px; font-size: 11px; color: var(--sub); background: var(--bg); padding: 0 4px; }
+
+.wk-col { border: 0; background: none; padding: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: var(--r-sm); }
+.wk-col:active { background: var(--surface-2); }
+.wk-track { height: var(--track); width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.wk-bar { width: 22px; border-radius: 6px 6px 2px 2px; background: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
+.wk-bar.short { background: var(--sub); }
+.wk-nap { display: block; width: 100%; background: var(--brand); }
+.wk-none { color: var(--sub); font-size: 13px; padding-bottom: 4px; }
+.wk-day { font-size: 13px; color: var(--sub); }
+.wk-col.today .wk-day { color: var(--ink); font-weight: 700; }
+.wk-shift { min-width: 26px; height: 22px; border-radius: 11px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--sub); }
+.wk-shift.D { background: var(--shift-d); color: var(--ink); }
+.wk-shift.E { background: var(--shift-e); color: var(--ink); }
+.wk-shift.N { background: var(--shift-n); color: var(--ink); }
+
+.wk-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.wk-dot.green { background: var(--level-green); } .wk-dot.yellow { background: var(--level-yellow); }
+.wk-dot.red { background: var(--level-red); } .wk-dot.none { background: none; border: 1.5px solid var(--line); }
+.wk-warn .wk-dot.green { background: var(--level-green-ink); }
+.wk-warn .wk-dot.yellow { background: var(--level-yellow-ink); }
+.wk-warn .wk-dot.red { background: var(--level-red-ink); }
+
+.wk-legend { margin: 14px 24px 0; font-size: 12px; color: var(--sub); line-height: 1.5; }
+.wk-list { list-style: none; margin: 0; padding: 0; }
+.wk-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.wk-list li span { color: var(--sub); }
+.wk-fix { width: 100%; }
+.wk-note { font-size: 13px; color: var(--sub); line-height: 1.6; }

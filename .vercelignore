@@ -1,0 +1,6 @@
+.claude
+.github
+.vscode
+.editorconfig
+docs
+*.md
