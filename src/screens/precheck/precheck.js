@@ -1,7 +1,7 @@
 // 근무 전 체크: 수면 확인 → 졸림 → 몸 상태 → 결과. 담당: B
 // ★ 본보기 화면이에요. 다른 퍼널(근무 중, 근무 종료)도 이 모양을 따라 만들어요.
 import { renderQuestion, renderResult } from '../../ui/funnel.js';
-import { go } from '../../core/router.js';
+import { go, homePath } from '../../core/router.js';
 import { load, addCheck } from '../../core/store.js';
 import { getPreFatigue, LEVEL_LABEL } from '../../core/fatigue.js';
 import { nextShift, sleepSinceLastShift, consecutiveNights, restBefore } from '../../core/selectors.js';
@@ -26,7 +26,7 @@ export default function precheck(root) {
   const state = load();
   const shift = nextShift(state);
   const answers = { sleepHours: sleepSinceLastShift(state) };
-  const close = () => go('/today');
+  const close = () => go(homePath());
 
   // 1단계: 기록에서 불러온 수면 시간을 "맞아요" 한 번으로 확인
   // 직전 근무 뒤 수면 기록이 없으면 수면 입력(#sleep)으로 보내고, 저장하면 여기로 돌아와요.

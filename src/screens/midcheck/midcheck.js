@@ -9,7 +9,7 @@
 // [ ] 평소 반응속도(profile.baselineMs)를 처음 몇 번의 기록으로 내 값에 맞추기 (지금은 285ms 고정)
 // [ ] 알림을 누르면 바로 이 화면으로 (C의 notify.js 와 맞추기)
 import { renderQuestion, renderResult, loadStyle } from '../../ui/funnel.js';
-import { go } from '../../core/router.js';
+import { go, homePath } from '../../core/router.js';
 import { load, addCheck } from '../../core/store.js';
 import { getMidFatigue, LEVEL_LABEL } from '../../core/fatigue.js';
 import { toISO } from '../../core/time.js';
@@ -39,7 +39,7 @@ export default function midcheck(root) {
   const state = load();
   const answers = {};
   let stop = null;
-  const close = () => go('/today');
+  const close = () => go(homePath());
 
   // 1단계: 졸림. 작업 중이면 나중에
   const step1 = () => {

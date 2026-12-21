@@ -10,6 +10,7 @@ const empty = () => ({
   checks: [],   // { at, kind, level, answers }
   reports: [],  // 근무 종료 기록 { date, endAt, rest, restDelay, sleepinessBefore, sleepinessAfter }
   requests: [], // 근태 정정 요청 { id, date, field, value, reason, status, at }
+  care: [],     // 컨디션 관리 알림에 답한 기록 { at, kind, title, answer: 'done'|'skip' }
   profile: { prepMin: 60, commuteMin: 30, windDownMin: 60, baselineMs: 285 },
   settings: { cards: { sleep: true, light: true, caffeine: true, nap: true }, maxPushPerDay: 8, share: null },
 });
@@ -58,5 +59,7 @@ export const addReport = (report) => update((s) => {
 export const addRequest = (req) => update((s) => {
   s.requests = (s.requests || []).filter((x) => !(x.date === req.date && x.field === req.field && x.status === '대기')).concat([req]);
 });
+/** 컨디션 관리 알림(빛 줄이기·수면·카페인 등)에 "완료했어요/할 수 없어요"로 답한 기록 */
+export const addCare = (item) => update((s) => { s.care = (s.care || []).concat([item]); });
 export const setSettings = (patch) => update((s) => { Object.assign(s.settings, patch); });
 export const resetAll = () => save(empty());

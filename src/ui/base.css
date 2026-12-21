@@ -1,9 +1,19 @@
 /* 기본 바탕. 담당: A */
+/* HS활공명조 · 토끼네활자공장 · 개인·상업용 무료, 웹·앱 임베딩 허용 (noonnu.cc/font_page/1802) */
+@font-face {
+  font-family: 'HSHwalkongSerif';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/HSHwalkongSerif-Regular.woff2') format('woff2');
+  font-weight: normal;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased;
+  font-synthesis: none;  /* 굵은 글씨가 없는 글꼴이라 가짜 굵기를 만들지 않아요 */
+  background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%), radial-gradient(circle at 80% 90%, rgba(120,90,40,.08), transparent 45%); }
 #app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; padding-bottom: 84px; }
+h1, h2, h3, b, strong { font-weight: normal; }
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--brand-deep); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

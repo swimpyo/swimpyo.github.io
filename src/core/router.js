@@ -15,6 +15,11 @@ export function query() {
   return i < 0 ? {} : Object.fromEntries(new URLSearchParams(location.hash.slice(i + 1)));
 }
 
+/** 퍼널을 닫을 때 돌아갈 곳. 시연 모드(#xxx?from=demo)에서 열었으면 시연 화면으로 돌아가요. */
+export function homePath() {
+  return query().from === 'demo' ? '/demo' : '/today';
+}
+
 export function startRouter(routes, root, onChange) {
   const show = () => {
     const path = '/' + location.hash.replace(/^#\/?/, '').split('?')[0];

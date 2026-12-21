@@ -1,64 +1,75 @@
-/* 모든 화면이 같이 쓰는 부품. 담당: A. 새 부품은 PR 로 제안하세요. */
+/* 모든 화면이 같이 쓰는 부품. 담당: A. 새 부품은 PR 로 제안하세요.
+   느낌: 오래된 천문도·판화. 굵기 대신 크기·선·여백으로 강조하고, 테두리는 가는 이중선을 써요. */
 
 /* 한 문항 화면 (funnel) */
 .funnel { flex: 1; display: flex; flex-direction: column; }
 .funnel-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 0; }
-.icon-btn { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; border-radius: 12px; }
-.step { font-size: 13px; color: var(--sub); font-weight: 500; }
-.progress { margin: 6px 24px 0; height: 4px; border-radius: 2px; background: var(--line); }
-.progress > i { display: block; height: 100%; border-radius: 2px; background: var(--brand-deep); transition: width .25s; }
+.icon-btn { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; border-radius: var(--r-sm); color: var(--ink); }
+.step { font-size: 13px; color: var(--sub); }
+.progress { margin: 6px 24px 0; height: 1px; background: var(--line); position: relative; }
+.progress > i { display: block; height: 3px; margin-top: -1px; background: var(--ink); transition: width .25s; }
 .q { padding: 36px 24px 0; }
-.q h1 { margin: 0; font-size: 26px; line-height: 1.35; font-weight: 700; white-space: pre-line; }
-.q p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--sub); }
+.q h1 { margin: 0; font-size: 28px; line-height: 1.4; letter-spacing: -0.01em; white-space: pre-line; }
+.q p { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--sub); }
 .options { padding: 28px 24px 0; display: flex; flex-direction: column; gap: 10px; }
 .option { min-height: 64px; padding: 14px 20px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line);
-  display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; }
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(191,174,140,.45);
+  display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; color: var(--ink); }
 .option:active { transform: scale(.99); background: var(--surface-2); }
-.option .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.option .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--ink); }
 .option .label { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.option b { font-size: 17px; }
+.option b { font-size: 18px; }
 .option small { font-size: 13px; color: var(--sub); }
 .spacer { flex: 1; }
 .actions { padding: 16px 24px 28px; display: flex; flex-direction: column; gap: 4px; }
 
 /* 버튼 */
-.btn { height: var(--tap); border-radius: 14px; border: 0; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; width: 100%; }
-.btn.light { background: #fff; color: var(--ink); }
-.link { height: 48px; border: 0; background: none; color: var(--sub); font-size: 15px; text-decoration: underline; }
+.btn { height: var(--tap); border-radius: var(--r-sm); border: 0; background: var(--ink); color: var(--night-ink); font-size: 17px; width: 100%;
+  box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4px rgba(239,228,204,.35); letter-spacing: .02em; }
+.btn:active { transform: translateY(1px); }
+.btn.light { background: var(--surface); color: var(--ink); border: 1px solid var(--ink); box-shadow: none; }
+.link { height: 48px; border: 0; background: none; color: var(--sub); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 
-/* 결과 화면 */
-.result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px; gap: 18px; }
-.badge { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+/* 결과 화면: 판화 테두리를 두른 동그라미 하나 */
+.result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px; gap: 20px; }
+.badge { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; font-size: 24px;
+  outline: 1px solid var(--ink); outline-offset: 6px; box-shadow: inset 0 0 0 1px var(--ink); }
 .badge.green { background: var(--level-green); color: var(--level-green-ink); }
 .badge.yellow { background: var(--level-yellow); color: var(--level-yellow-ink); }
 .badge.red { background: var(--level-red); color: var(--level-red-ink); }
-.result h1 { margin: 0; font-size: 26px; line-height: 1.35; white-space: pre-line; }
+.result h1 { margin: 10px 0 0; font-size: 27px; line-height: 1.4; white-space: pre-line; }
 .result p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--sub); }
 
 /* 아래에서 올라오는 시트 */
-.sheet-backdrop { position: fixed; inset: 0; background: rgba(28,28,28,.35); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
-.sheet { width: 100%; max-width: 480px; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 24px 28px; max-height: 88dvh; overflow: auto; }
-.sheet .grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(31,28,25,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.sheet { width: 100%; max-width: 480px; background: var(--surface); border-radius: 20px 20px 0 0; padding: 10px 24px 28px; max-height: 88dvh; overflow: auto;
+  border-top: 1px solid var(--ink); box-shadow: inset 0 4px 0 var(--surface), inset 0 5px 0 var(--line); }
+.sheet .grip { width: 40px; height: 3px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
 
 /* 하단 탭 */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 16px calc(14px + env(safe-area-inset-bottom)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--ink);
+  box-shadow: inset 0 3px 0 var(--bg), inset 0 4px 0 var(--line);
+  display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
 .tabbar[hidden] { display: none; }
-.tabbar a { height: 52px; margin: 0 8px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  text-decoration: none; color: var(--sub); font-size: 11px; }
-.tabbar a[aria-current="page"] { background: var(--surface-2); color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--brand); }
+.tabbar a { height: 52px; margin: 0 8px; border-radius: var(--r-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  text-decoration: none; color: var(--sub); font-size: 12px; }
+.tabbar a[aria-current="page"] { color: var(--ink); background: var(--surface-2); }
 
 /* 쉼표 로고 + 이름 */
-.brand { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 21px; letter-spacing: .04em; color: var(--ink); }
+
+/* 별 장식 구분선 (src/ui/art.js 의 ornament) */
+.ornament { display: flex; align-items: center; gap: 10px; color: var(--brand-deep); }
+.ornament i { flex: 1; height: 1px; background: var(--line); }
 
 /* 근무 동그라미 */
-.shift { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.shift { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; box-shadow: inset 0 0 0 1px var(--ink); }
 .shift.D { background: var(--shift-d); } .shift.E { background: var(--shift-e); } .shift.N { background: var(--shift-n); }
 
 /* 선택지 + 오른쪽 (i) 설명 (funnel.js) */
 .option-row { display: grid; grid-template-columns: 1fr 44px 60px; align-items: center; min-height: 64px; border-radius: var(--r-md);
   background: var(--surface); border: 1px solid var(--line); }
-.option-row .option { border: 0; background: none; min-height: 62px; border-radius: var(--r-md) 0 0 var(--r-md); }
+.option-row .option { border: 0; background: none; box-shadow: none; min-height: 62px; border-radius: var(--r-md) 0 0 var(--r-md); }
 .option-info, .option-go { height: 62px; border: 0; background: none; display: grid; place-items: center; color: var(--sub); padding: 0; }
 .option-info { width: 44px; }
 .option-info[aria-expanded="true"] { color: var(--ink); }
@@ -69,5 +80,5 @@
 /* 시각 두 칸 (근무 전 체크의 잠든 시각·깬 시각) */
 .time-pair { padding: 28px 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .time-pair label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--sub); }
-.time-pair input { height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 14px; font: inherit; font-size: 20px; font-weight: 700; color: var(--ink); background: var(--surface); }
+.time-pair input { height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 14px; font: inherit; font-size: 20px; color: var(--ink); background: var(--surface); }
 .time-pair-err { min-height: 20px; margin: 10px 24px 0; font-size: 14px; color: var(--level-red-ink); }

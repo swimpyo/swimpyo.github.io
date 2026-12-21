@@ -6,6 +6,7 @@
 // 햇빛 카드(rules.md §2-4)는 계산 코드(src/salus)에서 가져와 덱에 끼워 넣고, "햇빛 확인"은 src/js/light-api.js 만 불러요 (2026-12-21).
 import { loadStyle } from '../../ui/funnel.js';
 import { icon, logo } from '../../ui/icons.js';
+import { artFor } from '../../ui/art.js';
 import { go } from '../../core/router.js';
 import { load } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
@@ -82,14 +83,13 @@ export default function today(root) {
   /** 햇빛 카드 아래 "햇빛 확인" */
   const sunBox = (c) => {
     if (c.type !== 'sun') return '';
-    const tag = LIGHT_SOURCE === 'mock' ? '<span class="demo-tag">시연 데이터</span>' : '';
     const guide = c.guide ? `<p class="sun-guide">${c.guide}</p>` : '';
     if (sunDone(c)) {
-      return `${tag}${guide}<p class="rec-done">${icon('check', 18)}<span>햇빛 확인 완료</span></p>
+      return `${guide}<p class="rec-done">${icon('check', 18)}<span>햇빛 확인 완료</span></p>
         <p class="sun-msg">좋아요! ${fmtTime(c.end)}까지 유지하세요.</p>`;
     }
     const msg = sunMsg.get(c) || '';
-    return `${tag}${guide}<button class="btn" data-sun>${msg ? '다시 확인' : '햇빛 확인'}</button>
+    return `${guide}<button class="btn" data-sun>${msg ? '다시 확인' : '햇빛 확인'}</button>
       <p class="sun-msg" aria-live="polite">${msg}</p>`;
   };
 
@@ -121,21 +121,17 @@ export default function today(root) {
       <section class="today ${look.page}">
         <div class="today-brand">
           <span class="brand">${logo(28)}쉼표</span>
-          <span class="today-tools">
-            <button class="icon-btn" aria-label="전체 계획" data-go="/plan">${icon('cal', 22)}</button>
-            <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
-          </span>
+          <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
         </div>
-        <div class="today-top">
-          <span class="chip">${fmtDay(shiftRange(next).start)} · ${next.type} 근무</span>
-        </div>
-        <p class="goal">다음 목표 <b>${next.type} 출근 전 7시간 수면</b></p>
+        <header class="today-head">
+          <p>${fmtDay(shiftRange(next).start)}</p>
+          <h1>${next.type} 근무 · 출근 전 7시간 자요</h1>
+        </header>
         ${ended ? `<button class="today-end" data-go="/shiftend"><span><b>근무 마쳤어요?</b><small>끝난 시각과 휴게를 남기면 오늘 잘 시각을 알려 드려요</small></span>${icon('right', 20)}</button>` : ''}
         <div class="deck">
           <button class="icon-btn" aria-label="이전 카드" data-step="-1">${icon('left', 22)}</button>
           <article class="card ${look.night ? 'night' : ''}" aria-live="polite">
-            ${icon(look.icon, 30)}
-            <div class="art">${icon(look.icon, 104)}</div>
+            <div class="art">${artFor(c.type, 132)}</div>
             <span class="kind">${c.title}</span>
             <span class="time">${fmtTime(c.start)}</span>
             ${c.end ? `<span class="until">→ ${fmtTime(c.end)}</span>` : ''}
@@ -146,6 +142,7 @@ export default function today(root) {
           <button class="icon-btn" aria-label="다음 카드" data-step="1">${icon('right', 22)}</button>
         </div>
         <div class="dots">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+        <button class="link see-all" data-go="/plan">하루 계획 전체 보기</button>
       </section>`;
     root.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { i = (i + Number(b.dataset.step) + cards.length) % cards.length; draw(); }; });
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });

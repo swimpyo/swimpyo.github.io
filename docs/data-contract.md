@@ -10,9 +10,10 @@
   //   type: 'D' | 'E' | 'N' | 'OFF'   end 가 start 보다 이르면 다음 날
   sleeps: [ { start: '2026-12-22T07:40', end: '2026-12-22T12:40', nap: false } ],
   checks: [ { at: '2026-12-22T20:05', kind: 'pre' | 'mid', level: 'green' | 'yellow' | 'red', answers: {...} } ],
-  reports: [ { date: '2026-12-22', endAt: '2026-12-23T06:30', rest: '정상' | '지연' | '누락', restDelay: 0,
+  reports: [ { date: '2026-12-22', endAt: '2026-12-23T06:30', overtimeMin: 30, rest: '정상' | '지연' | '누락', restDelay: 0,
                sleepinessBefore: 3, sleepinessAfter: 5 } ],          // 근무 종료 기록 (date = 근무 시작일)
   requests: [ { id, date: '2026-12-22', field: 'end' | 'intensity' | 'rest', value, reason, status: '대기', at } ], // 근태 정정 요청
+  care: [ { at: '2026-12-22T08:10', kind: 'light' | 'sleep' | 'nap' | 'caffeine' | 'sun', title, answer: 'done' | 'skip' } ], // 관리 알림 응답 (addCare)
   profile: { prepMin: 60, commuteMin: 30, windDownMin: 60, baselineMs: 285 },
   settings: { cards: { sleep: true, light: true, caffeine: true, nap: true }, maxPushPerDay: 8, share: null | true | false }  // share: 익명 집계 참여
 }

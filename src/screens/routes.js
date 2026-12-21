@@ -14,6 +14,7 @@ import week from './week/week.js';
 import correction from './correction/correction.js';
 import roster from './roster/roster.js';
 import settings from './settings/settings.js';
+import demo from './demo/demo.js';
 
 export const routes = {
   '/today':    { render: today,    tab: 'today' },     // 오늘 탭 (지금 할 일)
@@ -26,5 +27,6 @@ export const routes = {
   '/correction': { render: correction, tab: null },    // 근태 정정 요청 · ?date=YYYY-MM-DD
   '/roster':   { render: roster,   tab: 'roster' },    // 근무표
   '/settings': { render: settings, tab: null },        // 받을 카드, 알림 (오늘 탭 톱니바퀴)
+  '/demo':     { render: demo,     tab: null },        // 발표 시연: 잠금화면 + 푸시 (docs/demo-flow.md)
 };
 export const defaultRoute = '/today';

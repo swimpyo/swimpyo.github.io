@@ -22,7 +22,7 @@ export function renderQuestion(root, q) {
     <section class="funnel">
       <div class="funnel-top">
         <button class="icon-btn" data-act="back" aria-label="뒤로">${icon('back')}</button>
-        <span class="step">${q.step} / ${q.total}</span>
+        <span class="step" aria-label="${q.total}단계 중 ${q.step}단계"></span>
         <button class="icon-btn" data-act="close" aria-label="닫기">${icon('close', 22)}</button>
       </div>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${q.total}" aria-valuenow="${q.step}"><i style="width:${(q.step / q.total) * 100}%"></i></div>

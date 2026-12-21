@@ -1,0 +1,58 @@
+/* 발표 시연 화면: 밤하늘 잠금화면 + 양피지 푸시. 담당: A. 색은 tokens.css 변수만 써요. */
+#app:has(.lock) { padding-bottom: 0; }
+.lock { position: relative; flex: 1; min-height: 100dvh; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+  padding: 64px 16px 110px; color: var(--night-ink); background-color: var(--night-card);
+  background-image:
+    radial-gradient(1px 1px at 12% 14%, var(--night-ink) 50%, transparent 51%), radial-gradient(1px 1px at 82% 9%, var(--night-ink) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 66% 24%, var(--night-ink) 50%, transparent 51%), radial-gradient(1px 1px at 30% 32%, var(--night-ink) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 46%, var(--night-ink) 50%, transparent 51%), radial-gradient(1.2px 1.2px at 8% 58%, var(--night-ink) 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 70%, var(--night-ink) 50%, transparent 51%), radial-gradient(1px 1px at 74% 84%, var(--night-ink) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 22% 88%, var(--night-ink) 50%, transparent 51%),
+    repeating-linear-gradient(90deg, rgba(239,228,204,.035) 0 1px, transparent 1px 4px); }
+.lock:not(.deep) { background-color: var(--navy); }
+.lock-moon { position: absolute; right: -40px; top: 150px; color: var(--brand); opacity: .28; pointer-events: none; }
+.lock-day { margin: 0; font-size: 16px; letter-spacing: .06em; opacity: .85; }
+.lock-time { margin: 2px 0 0; font-size: 84px; line-height: 1.1; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.lock-stack { width: 100%; margin-top: 34px; display: flex; flex-direction: column; gap: 10px; }
+.lock-hint { position: relative; margin: auto 0 0; font-size: 14px; opacity: .75; text-align: center; }
+
+.push { width: 100%; text-align: left; border: 0; border-radius: 18px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 12px 28px rgba(0,0,0,.35);
+  animation: pushIn .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.push.urgent { box-shadow: inset 0 0 0 1px var(--brand), inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--brand), 0 12px 28px rgba(0,0,0,.35); }
+.push-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
+.push-head b { flex: 1; letter-spacing: .06em; }
+.push-title { font-size: 18px; line-height: 1.35; margin-top: 4px; }
+.push-body { font-size: 14px; line-height: 1.5; color: var(--sub); }
+@keyframes pushIn { from { transform: translateY(-40px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 발표자용 장면 막대 (화면 아래) */
+.demo-bar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
+  display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: rgba(239,228,204,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(239,228,204,.25); max-width: calc(100% - 16px); }
+.demo-bar button { min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--night-ink); font-size: 12px; padding: 0 7px;
+  display: flex; align-items: center; gap: 5px; white-space: nowrap; opacity: .75; }
+.demo-bar button i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; box-shadow: inset 0 0 0 1px currentColor; }
+.demo-bar button[aria-current="step"] { background: var(--night-ink); color: var(--ink); opacity: 1; }
+
+/* 관리 카드 (완료했어요 / 할 수 없어요) */
+.care-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(31,28,25,.6); animation: fadeIn .2s both; }
+.care { width: 100%; max-width: 360px; border-radius: var(--r-lg); padding: 26px 24px 20px; text-align: center; background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 6px var(--surface), inset 0 0 0 7px rgba(184,146,74,.5), 0 20px 40px rgba(0,0,0,.4); animation: cardUp .35s ease-out both; }
+.care.night { background: var(--night-card); color: var(--night-ink);
+  box-shadow: inset 0 0 0 1px var(--brand), inset 0 0 0 6px var(--night-card), inset 0 0 0 7px var(--line), 0 20px 40px rgba(0,0,0,.4); }
+.care-art { color: var(--ink); display: grid; place-items: center; }
+.care.night .care-art { color: var(--brand); }
+.care-time { margin: 8px 0 0; font-size: 14px; letter-spacing: .06em; opacity: .7; }
+.care h1 { margin: 6px 0 0; font-size: 25px; line-height: 1.35; }
+.care-body { margin: 10px 0 0; font-size: 15px; line-height: 1.6; opacity: .82; }
+.care-acts { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.care.night .btn { background: var(--night-ink); color: var(--ink); box-shadow: inset 0 0 0 3px var(--night-ink), inset 0 0 0 4px var(--line); }
+.care.night .btn.light { background: transparent; color: var(--night-ink); border-color: var(--night-ink); box-shadow: none; }
+.care .btn[disabled] { opacity: .45; cursor: default; }
+.care .btn.picked { opacity: 1; }
+.care-status { min-height: 22px; margin: 12px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
+.care-status svg { color: var(--level-green-ink); }
+.care.night .care-status svg { color: var(--brand); }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes cardUp { from { transform: translateY(24px); opacity: 0; } }

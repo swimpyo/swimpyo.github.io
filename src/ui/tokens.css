@@ -2,34 +2,36 @@
    값을 바꾸면 모든 화면이 같이 바뀌어요. 바꾸기 전에 팀에 먼저 알려 주세요.
    브랜드: 쉼표 (관리자 앱 "쉼표 비즈"와 같은 로고·색). 로고는 src/ui/icons.js 의 logo() */
 :root {
-  --brand: #65DFCC;        /* 쉼표 민트 (로고, 강조 면). 흰 바탕 위 글자에는 쓰지 않기 */
-  --brand-deep: #007E75;   /* 민트 계열 글자·선 (흰 바탕 대비 4.9:1) */
-  --navy: #0D283E;         /* 쉼표 남색 (로고 선, 밤 카드) */
+  /* 2026-12 발표용: 오래된 천문도·판화 느낌. 양피지 바탕 + 먹색 선 + 바랜 금색 */
+  --brand: #B8924A;        /* 바랜 금색 (로고, 강조 면). 바탕 위 글자에는 쓰지 않기 */
+  --brand-deep: #7A5A22;   /* 금색 계열 글자·선 (바탕 대비 5:1) */
+  --navy: #2B241D;         /* 먹색 (로고 선, 진한 면) */
 
-  --bg: #F3F6FA;          /* 화면 바탕 */
-  --surface: #FFFFFF;     /* 카드, 선택지 */
-  --surface-2: #E9EFF5;   /* 옅은 상자, 눌린 탭 */
-  --ink: #112C40;         /* 글자, 기본 버튼 */
-  --sub: #566A7D;         /* 보조 글자 */
-  --line: #DCE5ED;        /* 테두리 */
-  --night-card: #0D283E;  /* 수면·빛 줄이기 카드 */
+  --bg: #EDE3CF;          /* 화면 바탕: 양피지 */
+  --surface: #F8F2E4;     /* 카드, 선택지 */
+  --surface-2: #E4D7BC;   /* 옅은 상자, 눌린 탭 */
+  --ink: #2B241D;         /* 글자, 기본 버튼 */
+  --sub: #6A5D4C;         /* 보조 글자 */
+  --line: #BFAE8C;        /* 테두리, 판화 선 */
+  --night-card: #1F1C19;  /* 밤 카드·잠금화면 */
+  --night-ink: #EFE4CC;   /* 밤 카드 위 글자 */
 
-  --shift-d: #F6E3B4;     /* 근무 D */
-  --shift-e: #C9E5F3;     /* 근무 E */
-  --shift-n: #DCD3F2;     /* 근무 N */
+  --shift-d: #E9D3A1;     /* 근무 D·주 */
+  --shift-e: #C9D3C9;     /* 근무 E */
+  --shift-n: #CBC3D6;     /* 근무 N·야 */
 
-  --level-green: #BFE3C9;  --level-green-ink: #1E5A33;
-  --level-yellow: #F6E3B4; --level-yellow-ink: #6B4A00;
-  --level-red: #EFA9A0;    --level-red-ink: #7A1C12;
-  --level-green-soft: #D9EDC4;  /* 졸림 5단계 중 2 */
-  --level-orange: #F4C9A0;      /* 졸림 5단계 중 4 */
+  --level-green: #BCCBA3;  --level-green-ink: #33472A;
+  --level-yellow: #E8CF93; --level-yellow-ink: #5A4310;
+  --level-red: #D99E8C;    --level-red-ink: #6B2416;
+  --level-green-soft: #D3DCBE;  /* 졸림 5단계 중 2 */
+  --level-orange: #E3B98F;      /* 졸림 5단계 중 4 */
   /* 피로도 신호등 (근무표 점수 화면). 새 색을 만들지 않고 상태 색을 가리켜요. 바꾸면 신호등만 바뀌어요 */
   --signal-green: var(--level-green);   --signal-green-ink: var(--level-green-ink);   /* 낮음 */
   --signal-yellow: var(--level-yellow); --signal-yellow-ink: var(--level-yellow-ink); /* 보통 */
   --signal-red: var(--level-red);       --signal-red-ink: var(--level-red-ink);       /* 높음 */
-  --go: #2E7D4F;           /* 반응속도 테스트의 "지금!" */
+  --go: #3F6B3A;           /* 반응속도 테스트의 "지금!" */
 
-  --r-sm: 12px; --r-md: 16px; --r-lg: 28px;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 22px;
   --tap: 56px;            /* 기본 버튼 높이. 장갑 끼고도 눌리게 44px 아래로 내리지 않아요 */
-  --font: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  --font: 'HSHwalkongSerif', 'AppleMyungjo', 'Nanum Myeongjo', serif;  /* HS활공명조 (눈누, 상업용 무료·임베딩 허용) */
 }

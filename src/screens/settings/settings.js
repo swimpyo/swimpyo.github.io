@@ -30,12 +30,8 @@ export default function settings(root) {
         <span><b>회사 집계에 참여</b><small>${SHARE_TEXT[share]}</small></span>${icon('right', 20)}
       </button>
 
-      <h2>개발·발표용 바로가기</h2>
-      <button class="btn light" data-go="/precheck">근무 전 체크</button>
-      <button class="btn light" data-go="/midcheck">근무 중 체크</button>
-      <button class="btn light" data-go="/shiftend">근무 종료</button>
-      <button class="btn light" data-go="/sleep">수면 입력</button>
-      <button class="btn light" data-go="/correction">근태 정정 요청</button>
+      <h2>발표 시연</h2>
+      <button class="btn" data-go="/demo">시연 시작 · 잠금화면 푸시</button>
       <button class="btn light" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
       <button class="link" data-reset>샘플 데이터 다시 넣기</button></section>`;
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });

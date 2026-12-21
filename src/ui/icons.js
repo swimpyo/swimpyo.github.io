@@ -17,9 +17,22 @@ const P = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
 };
-/** 쉼표 로고 (관리자 앱 "쉼표 비즈"와 같은 모양). 민트 쉼표 + 남색 물결 */
-export const logo = (size = 32) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true"><path d="M5 14a12 12 0 0 1 24 0c0 10-7 17-18 19l6-8A12 12 0 0 1 5 14" style="fill:var(--brand)"/><path d="M4 15q6-5 12-1t14-2" style="stroke:var(--navy)" stroke-width="3.4" fill="none"/></svg>`;
+/** 쉼표 로고: 쉼표 모양 안에 물결과 작은 돛단배.
+ *  물결 위(하늘)는 금색(--brand), 물결과 그 아래(바다)는 먹색(--navy), 돛은 물결 위로 조그맣게 솟아요. */
+let logoId = 0;
+export const logo = (size = 32) => {
+  const id = `lg${logoId += 1}`;
+  const comma = 'M5 14a12 12 0 0 1 24 0c0 10-7 17-18 19l6-8A12 12 0 0 1 5 14';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true"><defs><clipPath id="${id}"><path d="${comma}"/></clipPath></defs>
+    <g clip-path="url(#${id})">
+      <path d="${comma}" style="fill:var(--brand)"/>
+      <path d="M0 16.4L4 15q6-5 12-1t14-2L36 11V36H0z" style="fill:var(--navy)"/>
+      <path d="M4 15q6-5 12-1t14-2" style="stroke:var(--navy)" stroke-width="3.4" fill="none"/>
+      <path d="M17.4 12.8V6.4" style="stroke:var(--navy)" stroke-width=".8" stroke-linecap="round"/>
+      <path d="M17.9 6.9L21.6 12H17.9z" style="fill:var(--navy)"/>
+      <path d="M16.9 8.1L14.6 12H16.9z" style="fill:var(--navy)"/>
+    </g></svg>`;
+};
 
 export const icon = (name, size = 24, label = '') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${P[name] || ''}</svg>`;
