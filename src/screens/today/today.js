@@ -4,10 +4,10 @@
 // TODO: 시간·상태에 따라 "지금 할 일 하나"를 보여 주기 (docs/flow.md 의 오늘 탭 표)
 // 수면·낮잠 카드에서 실제로 잤는지 기록해요 (2026-12-21). 저장은 src/salus/sleep-records.js (salus.v1.sleepRecords).
 // 햇빛 카드(rules.md §2-4)는 계산 코드(src/salus)에서 가져와 덱에 끼워 넣고, "햇빛 확인"은 src/js/light-api.js 만 불러요 (2026-12-21).
-import { loadStyle, openSheet } from '../../ui/funnel.js';
+import { loadStyle, openSheet, toast } from '../../ui/funnel.js';
 import { icon, logo } from '../../ui/icons.js';
 import { artFor } from '../../ui/art.js';
-import { go } from '../../core/router.js';
+import { go, query } from '../../core/router.js';
 import { load } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
 import { nextShift, lastShift, lastStarted } from '../../core/selectors.js';
@@ -117,6 +117,8 @@ export default function today(root) {
       <div class="rec-row"><button data-rec="edit">시각 고치기</button><button data-rec="skip">못 잤어요</button></div></div>`;
   };
 
+  let justSaved = query().saved === 'shift';   // 근무 변동을 저장하고 막 돌아왔어요 (1.6초 동안 반짝)
+  if (justSaved) setTimeout(() => { justSaved = false; }, 1600);
   const draw = () => {
     const c = cards[i];
     const look = LOOK[c.type];
@@ -130,12 +132,12 @@ export default function today(root) {
         </div>
         <header class="today-head">
           <p>${fmtDay(shiftRange(next).start)}</p>
-          <h1>${NAME[next.type] || next.type} 근무 · ${fmtTime(shiftRange(next).start)}${moved ? ' <em>바뀐 시간</em>' : ''}</h1>
+          <h1 class="${justSaved ? 'just-changed' : ''}">${NAME[next.type] || next.type} 근무 · ${fmtTime(shiftRange(next).start)}${moved ? ' <em>바뀐 시간</em>' : ''}</h1>
         </header>
         ${ended ? `<button class="today-end" data-go="/shiftend"><span><b>근무 마쳤어요?</b><small>끝난 시각과 휴게를 남기면 오늘 잘 시각을 알려 드려요</small></span>${icon('right', 20)}</button>` : ''}
         <div class="deck">
           <button class="icon-btn" aria-label="이전 카드" data-step="-1">${icon('left', 22)}</button>
-          <article class="card ${look.night ? 'night' : ''}" aria-live="polite">
+          <article class="card ${look.night ? 'night' : ''} ${justSaved ? 'just-changed' : ''}" aria-live="polite">
             ${EVIDENCE[c.type] ? `<button class="icon-btn why" data-why aria-label="왜 이렇게 해요?">${icon('info', 20)}</button>` : ''}
             <div class="art">${artFor(c.type, 132)}</div>
             <span class="kind">${c.title}</span>
@@ -188,7 +190,12 @@ export default function today(root) {
     if (act === 'skip') skipSleep(c);
     if (act === 'clear') clearSleep(c);
     if (act === 'edit') { editTimes(c); return; }
+    const st = statusOf(c);
+    if (act === 'skip') toast('못 잤어요로 기록했어요', '다음 계획에서 다시 챙길게요');
+    else if (act === 'clear') toast('기록을 되돌렸어요');
+    else if (st && st.type === 'record') toast(`${lenText(st.start, st.end)} 잤어요`, '주간 그래프에 반영했어요');
     draw();
+    root.querySelector('.rec')?.classList.add('just-changed');
   }
 
   /** 시각 고치기: 잠든 시각·깬 시각 두 칸. 날짜는 카드 시각에서 가장 가까운 날로 정해요 */
@@ -228,6 +235,8 @@ export default function today(root) {
       const r = recordSleep(c, { start, end }, c.type === 'nap');
       if (!r.ok) { wrap.querySelector('.rec-err').textContent = `저장하지 못했어요: ${r.reason}`; return; }
       close(); draw();
+      toast(`${lenText(start, end)} 잤어요`, '주간 그래프에 반영했어요');
+      root.querySelector('.rec')?.classList.add('just-changed');
     };
     document.body.appendChild(wrap);
     wrap.querySelector('[name=s]').focus();

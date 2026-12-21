@@ -18,6 +18,7 @@ import { toDay } from '../../core/time.js';
 import { KEYS, readSchedule, writeDay } from '../../salus/salus-glue.js';
 import { DEFAULT_SHIFT_TIMES } from '../../salus/src/js/input.js';
 import openScoreScreen from './score-screen.js';
+import { toast } from '../../ui/funnel.js';
 
 /** 다른 화면이 쓰던 모양 { D: [시작, 끝] }. 처음 값은 계산 코드(input.js)와 같아요: 주 07–15, 야 21–08 */
 export const SHIFT_TIMES = {
@@ -277,7 +278,8 @@ export default function roster(root) {
     switch (b.dataset.act) {
       case 'edit': st.editing = true; render(); break;
       case 'add': st.editing = true; select(firstEmptyFrom(st.sel)); break;
-      case 'close': case 'done': st.editing = false; render(); break;   // 저장은 누를 때마다 이미 끝났어요
+      case 'close': st.editing = false; render(); break;   // 저장은 누를 때마다 이미 끝났어요
+      case 'done': st.editing = false; render(); toast('근무표를 저장했어요', '오늘 계획과 주간에 반영했어요'); break;
       case 'erase': erase(); break;
       case 'month': openMonthPicker(); break;
       case 'score': closeScore = openScoreScreen({ year: st.y, month: st.m + 1, onClose: () => { closeScore = null; } }); break;

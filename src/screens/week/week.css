@@ -39,3 +39,42 @@
 .wk-list li span { color: var(--sub); }
 .wk-fix { width: 100%; }
 .wk-note { font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+/* 그날 상세 (2026-12-21): 숫자 하나 + 하루 띠 */
+.wk-col.just-changed { border-radius: var(--r-sm); }
+.dd-hero { display: flex; flex-direction: column; gap: 4px; margin: 0 0 18px; }
+.dd-hero b { font-weight: normal; font-size: 44px; line-height: 1; display: flex; align-items: baseline; gap: 6px; }
+.dd-hero b small { font-size: 15px; color: var(--sub); }
+.dd-hero.short b { color: var(--level-red-ink); }
+.dd-hero span { font-size: 14px; color: var(--sub); }
+.dd-day { display: flex; flex-direction: column; gap: 6px; }
+.dd-lane, .dd-axis { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 8px; }
+.dd-lane > span { font-size: 12px; color: var(--sub); }
+.dd-lane > div { position: relative; height: 22px; border-radius: 6px; background: var(--surface-2);
+  background-image: linear-gradient(90deg, transparent calc(25% - .5px), var(--line) 0 calc(25% + .5px), transparent 0 calc(50% - .5px), var(--line) 0 calc(50% + .5px), transparent 0 calc(75% - .5px), var(--line) 0 calc(75% + .5px), transparent 0); }
+.dd-block { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+.dd-block.sleep { background: var(--night-card); }
+.dd-block.nap { background: var(--brand); }
+.dd-block.work { background: var(--shift-d); box-shadow: inset 0 0 0 1px var(--ink); }
+.dd-block.work.E { background: var(--shift-e); } .dd-block.work.N { background: var(--shift-n); }
+.dd-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface), inset 0 0 0 1px var(--ink); }
+.dd-dot.green { background: var(--level-green); } .dd-dot.yellow { background: var(--level-yellow); } .dd-dot.red { background: var(--level-red); }
+.dd-axis div { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+.dd-axis em { font-style: normal; }
+.dd-legend { list-style: none; display: flex; gap: 14px; padding: 0 0 0 42px; margin: 8px 0 0; font-size: 12px; color: var(--sub); }
+.dd-legend li { display: flex; align-items: center; gap: 5px; }
+.dd-legend i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
+.dd-legend i.sleep { background: var(--night-card); } .dd-legend i.nap { background: var(--brand); }
+.dd-legend i.work { background: var(--shift-d); box-shadow: inset 0 0 0 1px var(--ink); }
+.dd-legend i.work.E { background: var(--shift-e); } .dd-legend i.work.N { background: var(--shift-n); }
+.dd-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.dd-chip { font-size: 13px; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); }
+.dd-chip.green { background: var(--level-green); color: var(--level-green-ink); }
+.dd-chip.yellow { background: var(--level-yellow); color: var(--level-yellow-ink); }
+.dd-chip.red { background: var(--level-red); color: var(--level-red-ink); }
+.dd-chip.req { box-shadow: inset 0 0 0 1px var(--line); background: none; }
+.dd-h { margin: 20px 0 8px; font-size: 14px; font-weight: normal; color: var(--sub); }
+.dd-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dd-tile { padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 4px; }
+.dd-tile small { font-size: 11px; color: var(--sub); }
+.dd-tile b { font-weight: normal; font-size: 15px; }

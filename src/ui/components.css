@@ -47,7 +47,8 @@
 .sheet .grip { width: 40px; height: 3px; border-radius: 2px; background: var(--line); margin: 0 auto 14px; }
 
 /* 하단 탭 */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--ink);
+/* 쌓는 순서: 화면 내용(0~5) < 하단 탭(9) < 시트·팝업(10) < 반영 알림(20). 화면 안 요소는 9 이상을 쓰지 않아요 */
+.tabbar { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--ink);
   box-shadow: inset 0 3px 0 var(--bg), inset 0 4px 0 var(--line);
   display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
 .tabbar[hidden] { display: none; }
@@ -82,3 +83,20 @@
 .time-pair label { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--sub); }
 .time-pair input { height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 14px; font: inherit; font-size: 20px; color: var(--ink); background: var(--surface); }
 .time-pair-err { min-height: 20px; margin: 10px 24px 0; font-size: 14px; color: var(--level-red-ink); }
+
+/* 저장 뒤 반영 알림 (toast). 하단 탭 위로 올라와요 */
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; width: calc(100% - 32px); max-width: 420px;
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-md); background: var(--ink); color: var(--night-ink);
+  box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4px rgba(239,228,204,.35), 0 12px 28px rgba(43,36,29,.3);
+  transform: translate(-50%, 16px); opacity: 0; transition: transform .28s ease-out, opacity .28s; pointer-events: none; }
+.toast.in { transform: translate(-50%, 0); opacity: 1; }
+.toast > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.toast b { font-weight: normal; font-size: 15px; }
+.toast small { font-size: 12px; opacity: .8; }
+.toast-mark { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--level-green); color: var(--level-green-ink);
+  animation: toastPop .4s .1s both; }
+@keyframes toastPop { from { transform: scale(.4); } 70% { transform: scale(1.15); } to { transform: scale(1); } }
+/* 방금 바뀐 곳을 잠깐 반짝여요 */
+.just-changed { animation: justChanged 1.6s ease-out; }
+@keyframes justChanged { 0%, 40% { box-shadow: 0 0 0 3px var(--brand); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast-mark, .just-changed { animation: none; transition: none; } }

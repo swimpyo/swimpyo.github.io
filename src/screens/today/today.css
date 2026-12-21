@@ -51,3 +51,4 @@
 .sun-guide { margin: 8px 0 0; font-size: 13px; color: var(--sub); }
 .card .btn[disabled] { opacity: .6; cursor: progress; }
 .card .why { position: absolute; top: 12px; right: 12px; color: inherit; opacity: .6; }
+.today-head h1.just-changed { border-radius: var(--r-sm); }

@@ -72,7 +72,7 @@ export default function correction(root) {
       level: 'green', label: '저장',
       title: '정정 요청을\n저장했어요',
       sub: '지금은 이 기기에만 있어요. 요청해도 평가와 급여에 영향이 없어요',
-      primary: { label: '확인', onClick: back },
+      primary: { label: '주간에서 보기', onClick: () => go(`/week?saved=${date}`) },
     });
   };
 

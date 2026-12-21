@@ -62,7 +62,7 @@ export default function sleep(root) {
       sub: '주간 탭에서 한 주를 볼 수 있어요',
       primary: next === 'precheck'
         ? { label: '체크 이어서 하기', onClick: () => go('/precheck') }
-        : { label: '확인', onClick: () => go('/today') },
+        : { label: '주간 그래프에서 보기', onClick: () => go(`/week?saved=${toISO(wake).slice(0, 10)}`) },
     });
   };
 

@@ -7,7 +7,7 @@
 // [ ] 알림 권한 요청 버튼 (core/notify.js 의 askPermission)
 import { go } from '../../core/router.js';
 import { icon } from '../../ui/icons.js';
-import { openSheet, loadStyle } from '../../ui/funnel.js';
+import { openSheet, loadStyle, toast } from '../../ui/funnel.js';
 import { load, setSettings } from '../../core/store.js';
 import { reseed } from '../../data/sample.js';
 import { seedLightDemo } from '../../salus/demo.js';
@@ -35,10 +35,10 @@ export default function settings(root) {
       <button class="link" data-reset>샘플 데이터 다시 넣기</button></section>`;
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
     root.querySelector('[data-back]').onclick = () => go('/today');
-    root.querySelector('[data-reset]').onclick = () => { reseed(); go('/today'); };
+    root.querySelector('[data-reset]').onclick = () => { reseed(); toast('샘플 데이터를 다시 넣었어요'); go('/today'); };
     root.querySelector('[data-share]').onclick = askShare;
     // 12/21 주 · 12/22 휴 · 12/23 휴 · 12/24 주 (src/data/mock-light.json 시각과 맞음)
-    root.querySelector('[data-demo-light]').onclick = () => { seedLightDemo(); go('/today'); };
+    root.querySelector('[data-demo-light]').onclick = () => { seedLightDemo(); toast('햇빛 시연 근무표를 넣었어요'); go('/today'); };
   };
 
   // 무엇을 보내고 무엇을 안 보내는지 먼저 보여 주고 고르게 해요 (docs/flow.md "관리자 전달")
@@ -54,7 +54,7 @@ export default function settings(root) {
         <button class="btn" data-yes>참여할게요</button>
         <button class="link" data-no>참여하지 않을게요</button>
       </div>`);
-    const pick = (v) => { setSettings({ share: v }); close(); draw(); };
+    const pick = (v) => { setSettings({ share: v }); close(); draw(); toast(v ? '집계에 참여해요' : '집계에 참여하지 않아요', '언제든 여기서 바꿀 수 있어요'); };
     document.querySelector('.sheet [data-yes]').onclick = () => pick(true);
     document.querySelector('.sheet [data-no]').onclick = () => pick(false);
     document.querySelector('.sheet > .btn:last-child').remove(); // 시트 기본 "닫기" 대신 두 선택지만

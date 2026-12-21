@@ -103,6 +103,22 @@ export function openSheet(title, html) {
   return close;
 }
 
+/**
+ * 저장·수정 뒤 "반영됐어요" 알림. 화면을 옮겨도 남아 있다가 2.6초 뒤 사라져요.
+ * @param {string} title 한 줄 (예: '근무 시간을 바꿨어요')
+ * @param {string} [sub] 무엇이 바뀌었는지 (예: '잘 시각 오전 9:10')
+ */
+export function toast(title, sub = '') {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="toast-mark">${icon('check', 18)}</span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 300); }, 2600);
+}
+
 /** 화면 폴더의 CSS 를 한 번만 불러와요. 예: loadStyle(new URL('./today.css', import.meta.url)) */
 export function loadStyle(url) {
   const href = String(url);

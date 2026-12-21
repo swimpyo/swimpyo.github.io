@@ -1,7 +1,7 @@
 // 근무 변동: 입항 지연·작업 연장. 누르는 즉시 퇴근 시각, 잘 시각, 피로 경고를 다시 계산해요. 담당: A
 // 검수는 배가 들어와야 시작되고 하역이 끝나야 끝나요. 그래서 근무표대로 끝나지 않는 날이 많아요.
 // 저장하면 근무표의 그 근무에 delayMin·extendMin 이 적히고, shiftRange()를 쓰는 모든 화면이 같이 바뀌어요.
-import { loadStyle } from '../../ui/funnel.js';
+import { loadStyle, toast } from '../../ui/funnel.js';
 import { icon } from '../../ui/icons.js';
 import { go, homePath, query } from '../../core/router.js';
 import { load, adjustShift } from '../../core/store.js';
@@ -72,7 +72,12 @@ export default function adjust(root) {
     root.querySelector('[data-act="close"]').onclick = close;
     root.querySelector('[data-act="close-l"]').onclick = close;
     root.querySelectorAll('.adj-chip').forEach((b) => { b.onclick = () => { pick[b.dataset.k] = Number(b.dataset.v); draw(); }; });
-    root.querySelector('[data-act="save"]').onclick = () => { adjustShift(shift.date, pick); close(); };
+    root.querySelector('[data-act="save"]').onclick = () => {
+      const changed = (shift.delayMin || 0) !== pick.delayMin || (shift.extendMin || 0) !== pick.extendMin;
+      adjustShift(shift.date, pick);
+      if (changed) toast(moved ? '계획을 다시 짰어요' : '근무표대로 되돌렸어요', after.sleep ? `퇴근 ${fmtTime(after.end)} · 잘 시각 ${fmtTime(after.sleep.start)}` : `퇴근 ${fmtTime(after.end)}`);
+      go(homePath() === '/today' && changed ? '/today?saved=shift' : homePath());
+    };
   };
   draw();
 }
