@@ -102,7 +102,8 @@ export default function demo(root) {
       <span class="push-title">${p.title}</span><span class="push-body">${p.body}</span>`;
     el.onclick = onOpen;
     stack.appendChild(el);
-    navigator.vibrate?.(p.urgent ? [80, 60, 80] : 60);
+    // 브라우저는 화면을 한 번 누르기 전에는 진동을 막아요. 그 전에는 부르지 않아요
+    if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(p.urgent ? [80, 60, 80] : 60);
   }
 
   // 관리 카드: 그림 + 한 줄 + 두 버튼. 누르면 저장되는 모습까지 보여 줘요
