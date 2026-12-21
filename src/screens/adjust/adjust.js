@@ -48,27 +48,23 @@ export default function adjust(root) {
           <button class="icon-btn" data-act="close-l" aria-label="뒤로">${icon('back')}</button><span></span>
           <button class="icon-btn" data-act="close" aria-label="닫기">${icon('close', 22)}</button>
         </div>
-        <div class="q"><h1>근무 시간이\n바뀌었나요?</h1><p>누르면 잘 시각을 바로 다시 계산해요</p></div>
+        <div class="q"><h1>근무 시간이\n바뀌었나요?</h1></div>
 
         <div class="port" aria-label="항만 상황">
           <p class="port-head">${icon('ship', 16)}<span>${port.berth} · ${port.vessel}</span></p>
           <p class="port-eta">입항 예정 <b>${fmtTime(port.eta)}</b> <span>원래 ${fmtTime(port.planned)} · ${fmtLen(port.lateMin)} 늦어요</span></p>
-          <p class="port-env">대기 선박 ${port.waiting}척 · 바람 ${port.wind}m/s · ${port.temp}도 (체감 ${port.feels}도)</p>
-          ${pick.delayMin !== port.lateMin ? `<button class="link" data-eta>항만 정보대로 ${fmtLen(port.lateMin)} 지연 넣기</button>` : ''}
+          <p class="port-env">바람 ${port.wind}m/s · 체감 ${port.feels}도</p>
         </div>
 
         <div class="adj-group"><h2>입항 지연</h2><div class="adj-row">${DELAYS.map((v) => chip('delayMin', v, v ? short(v) : '없어요')).join('')}</div></div>
         <div class="adj-group"><h2>작업 연장</h2><div class="adj-row">${EXTENDS.map((v) => chip('extendMin', v, v ? short(v) : '없어요')).join('')}</div></div>
 
         <div class="adj-result ${judged.level}" aria-live="polite">
-          <span class="badge ${judged.level}">${LEVEL_LABEL[judged.level]}</span>
-          <p class="adj-line">${moved ? LINE[judged.why === 'long' ? 'long' : judged.level] : '근무표대로예요'}</p>
+          <p class="adj-line"><span class="sr">${LEVEL_LABEL[judged.level]}. </span>${moved ? LINE[judged.why === 'long' ? 'long' : judged.level] : '근무표대로예요'}</p>
           <dl>
             <div><dt>퇴근</dt><dd>${moved ? `<s>${fmtTime(before.end)}</s> ` : ''}${fmtTime(after.end)}</dd></div>
             ${after.sleep ? `<div><dt>잘 시각</dt><dd>${fmtTime(after.sleep.start)} – ${fmtTime(after.sleep.end)} <small>${sleepH}시간</small></dd></div>` : ''}
-            <div><dt>커피 마감</dt><dd>${fmtTime(after.caffeine)}</dd></div>
           </dl>
-          ${judged.reasons.length ? `<p class="adj-why">${judged.reasons.join(' · ')}</p>` : ''}
         </div>
         <div class="spacer"></div>
         <div class="actions"><button class="btn" data-act="save">${moved ? '이대로 계획 다시 짜기' : '확인'}</button></div>
@@ -76,8 +72,6 @@ export default function adjust(root) {
     root.querySelector('[data-act="close"]').onclick = close;
     root.querySelector('[data-act="close-l"]').onclick = close;
     root.querySelectorAll('.adj-chip').forEach((b) => { b.onclick = () => { pick[b.dataset.k] = Number(b.dataset.v); draw(); }; });
-    const eta = root.querySelector('[data-eta]');
-    if (eta) eta.onclick = () => { pick.delayMin = port.lateMin; draw(); };
     root.querySelector('[data-act="save"]').onclick = () => { adjustShift(shift.date, pick); close(); };
   };
   draw();

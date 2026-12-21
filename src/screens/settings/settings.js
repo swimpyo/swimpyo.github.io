@@ -23,7 +23,6 @@ export default function settings(root) {
       <div class="set-head">
         <button class="icon-btn" data-back aria-label="오늘 탭으로">${icon('back')}</button>
         <h1>설정</h1></div>
-      <p class="set-sub">받을 카드 설정은 만드는 중이에요.</p>
 
       <h2>익명 집계</h2>
       <button class="set-row" data-share>
@@ -32,7 +31,7 @@ export default function settings(root) {
 
       <h2>발표 시연</h2>
       <button class="btn" data-go="/demo">시연 시작 · 잠금화면 푸시</button>
-      <button class="btn light" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
+      <button class="link" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
       <button class="link" data-reset>샘플 데이터 다시 넣기</button></section>`;
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
     root.querySelector('[data-back]').onclick = () => go('/today');

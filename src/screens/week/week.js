@@ -49,13 +49,11 @@ export default function week(root) {
                 ${d.napHours ? `<i class="wk-nap" style="height:${(d.napHours / d.hours) * 100}%"></i>` : ''}
               </span>`}
             </span>
-            <span class="wk-dot ${d.level || 'none'}" aria-hidden="true"></span>
             <span class="wk-day">${isToday ? '오늘' : WEEK[dt.getDay()]}</span>
-            <span class="wk-shift ${d.shift ? d.shift.type : ''}">${d.shift && d.shift.type !== 'OFF' ? d.shift.type : '휴'}</span>
+            <span class="wk-shift ${d.shift ? d.shift.type : ''}">${d.shift && d.shift.type !== 'OFF' ? ({ D: '주', E: '저', N: '야' }[d.shift.type] || d.shift.type) : '휴'}</span>
           </button>`;
         }).join('')}
       </div>
-      <p class="wk-legend">막대는 잔 시간, 점은 체크 결과예요. 요일을 누르면 자세히 보여요.</p>
       <div class="spacer"></div>
       <div class="actions"><button class="btn" data-go="/sleep">수면 기록하기</button></div>
     </section>`;

@@ -82,7 +82,7 @@ const CSS = `
 .rs-pill { align-self: center; margin: auto 5px auto 0; min-width: 40px; height: 30px; padding: 0 10px; border-radius: 15px;
   display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink); border: 1px solid transparent; }
 .rs-pill.D { background: var(--shift-d); } .rs-pill.N { background: var(--shift-n); }
-.rs-pill.O { background: var(--surface); border-color: var(--line); }
+.rs-pill.O { background: none; color: var(--sub); font-weight: 400; }
 .rs-pill.pop { animation: rsPop .18s ease-out; }
 @keyframes rsPop { from { transform: scale(.7); opacity: .3; } to { transform: scale(1); opacity: 1; } }
 
@@ -145,12 +145,7 @@ export default function roster(root) {
     return Array.from({ length: weeks * 7 }, (_, i) => new Date(st.y, st.m, 1 - lead + i));
   }
 
-  function counts(sched) {
-    const c = { 주: 0, 야: 0, 휴: 0 };
-    const days = new Date(st.y, st.m + 1, 0).getDate();
-    for (let d = 1; d <= days; d += 1) { const v = sched[toDay(new Date(st.y, st.m, d))]; if (v in c) c[v] += 1; }
-    return c;
-  }
+
 
   function selLabel() {
     const [y, m, d] = st.sel.split('-').map(Number);
@@ -159,7 +154,6 @@ export default function roster(root) {
 
   function render() {
     const sched = readSchedule(localStorage);
-    const c = counts(sched);
     const cells = monthCells();
     el.classList.toggle('editing', st.editing);
     el.innerHTML = `
@@ -172,9 +166,6 @@ export default function roster(root) {
         <button class="icon-btn" data-act="edit" aria-label="근무 입력" aria-pressed="${st.editing}">${I.pencil}</button>
         <button class="icon-btn" data-act="score" aria-label="근무표 점수와 수면 압력 그래프">${I.chart}</button>
       </header>
-      <div class="rs-legend" aria-label="이번 달 근무 수">
-        ${TYPES.map((t) => `<span><i class="${CLS[t]}"></i>${t} ${c[t]}</span>`).join('')}
-      </div>
       <div class="rs-grid" role="grid" style="grid-template-rows: repeat(${cells.length / 7}, 1fr)">
         ${cells.map((d, i) => {
           const ds = toDay(d);

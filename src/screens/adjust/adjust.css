@@ -29,3 +29,5 @@
 .adj-result s { opacity: .55; }
 .adj-result small { opacity: .75; }
 .adj-why { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.adj-line { margin: 0 0 12px; }

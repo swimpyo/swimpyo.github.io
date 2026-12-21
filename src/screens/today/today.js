@@ -11,7 +11,7 @@ import { go } from '../../core/router.js';
 import { load } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
 import { nextShift, lastShift, lastStarted } from '../../core/selectors.js';
-import { shiftRange, fmtTime, fmtDay, fmtLen } from '../../core/time.js';
+import { shiftRange, fmtTime, fmtDay } from '../../core/time.js';
 import { EVIDENCE, EVIDENCE_NOTE } from '../../data/evidence.js';
 import { statusOf, recordSleep, skipSleep, clearSleep, fromStr } from '../../salus/sleep-records.js';
 import { loadRaw, planWeek } from '../../salus/salus-glue.js';
@@ -31,6 +31,7 @@ const LOOK = {
   screen:   { icon: 'moon',    night: true,  page: 'dark' },
   sun:      { icon: 'sun',     night: false, page: 'warm' },
 };
+const NAME = { D: '주간', E: '저녁', N: '야간' };
 const SLEEPY = (c) => c.type === 'sleep' || c.type === 'nap';
 const KEEP_AFTER_MS = 18 * 3600000; // 끝난 잠 카드는 18시간 동안 남겨서 기록할 수 있게 해요
 const p2 = (n) => String(n).padStart(2, '0');
@@ -65,7 +66,6 @@ export default function today(root) {
   }
   const now = new Date();
   const moved = (next.delayMin || 0) + (next.extendMin || 0);
-  const short = (v) => (v % 60 ? `${v}분` : fmtLen(v));
   const last = lastShift(state);
   const lastEnd = last ? shiftRange(last).end : null;
   // 근무가 끝날 무렵(끝나기 1시간 전 ~ 끝나고 12시간)인데 근무 종료 기록이 없으면 위에 한 줄 안내
@@ -130,28 +130,28 @@ export default function today(root) {
         </div>
         <header class="today-head">
           <p>${fmtDay(shiftRange(next).start)}</p>
-          <h1>${next.type} 근무 · 출근 전 7시간 자요</h1>
+          <h1>${NAME[next.type] || next.type} 근무 · ${fmtTime(shiftRange(next).start)}${moved ? ' <em>바뀐 시간</em>' : ''}</h1>
         </header>
-        <button class="today-change ${moved ? 'on' : ''}" data-go="/adjust">
-          ${icon('clock', 18)}<span>${moved ? `${[next.delayMin ? `입항 지연 +${short(next.delayMin)}` : '', next.extendMin ? `연장 +${short(next.extendMin)}` : ''].filter(Boolean).join(' · ')} 반영` : '입항 지연·작업 연장이 있나요?'}</span>${icon('right', 18)}
-        </button>
         ${ended ? `<button class="today-end" data-go="/shiftend"><span><b>근무 마쳤어요?</b><small>끝난 시각과 휴게를 남기면 오늘 잘 시각을 알려 드려요</small></span>${icon('right', 20)}</button>` : ''}
         <div class="deck">
           <button class="icon-btn" aria-label="이전 카드" data-step="-1">${icon('left', 22)}</button>
           <article class="card ${look.night ? 'night' : ''}" aria-live="polite">
+            ${EVIDENCE[c.type] ? `<button class="icon-btn why" data-why aria-label="왜 이렇게 해요?">${icon('info', 20)}</button>` : ''}
             <div class="art">${artFor(c.type, 132)}</div>
             <span class="kind">${c.title}</span>
             <span class="time">${fmtTime(c.start)}</span>
             ${c.end ? `<span class="until">→ ${fmtTime(c.end)}</span>` : ''}
             ${action}
-            ${EVIDENCE[c.type] ? '<button class="link why" data-why>왜 이렇게 해요?</button>' : ''}
             ${recordBox(c)}
             ${sunBox(c)}
           </article>
           <button class="icon-btn" aria-label="다음 카드" data-step="1">${icon('right', 22)}</button>
         </div>
-        <div class="dots">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-        <button class="link see-all" data-go="/plan">하루 계획 전체 보기</button>
+        <div class="dots" aria-hidden="true">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+        <nav class="today-links">
+          <button class="link" data-go="/plan">하루 계획</button>
+          <button class="link" data-go="/adjust">${moved ? '바뀐 근무 시간 보기' : '근무 시간이 바뀌었어요'}</button>
+        </nav>
       </section>`;
     root.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { i = (i + Number(b.dataset.step) + cards.length) % cards.length; draw(); }; });
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
