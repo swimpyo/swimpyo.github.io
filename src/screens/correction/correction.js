@@ -79,9 +79,7 @@ export default function correction(root) {
       secondary:{label:'이 기기에만 저장 (첨부 제외)',onClick:()=>{addRequest(request);week();}},
       onBack:step3,onClose:back
     });
-    const picker=proofPicker(root.querySelector('[data-doc]'),'작업 일지 · 근태 확인',()=>[
-      ['근무일',date+' · '+fmtTime(start)+' 시작'],['기록 항목',field],['일지 기재값',value.replace('T',' ')],['자료 구분','정정 요청값으로 만든 가상 일지']
-    ]);
+    const picker=proofPicker(root.querySelector('[data-doc]'));
     async function submit(){
       const photo=picker(),alert=root.querySelector('[role=alert]');
       if(photo===null){alert.textContent='이미지 처리 중입니다.';return}

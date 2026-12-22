@@ -161,10 +161,7 @@ export default function change(root) {
       ${tag}<h1>${title}</h1><p>${note}</p>${body}
       <div role="alert"></div><div class="changeActions">${actions}</div>`;
     if (container.querySelector('.shareFields')) {
-      photo=proofPicker(container.querySelector('[data-doc]'),'근무 교체 요청 확인서',()=>[
-        ['근무자','김민수 · 야간조'],['근무 일시','12월 22일 20:00 – 익일 08:00'],
-        ['담당 업무','A선 컨테이너 검수'],['배정 내역','최근 고강도 작업 3회 연속 · 교체 검토 요청']
-      ],()=>sharing(container));
+      photo=proofPicker(container.querySelector('[data-doc]'),()=>sharing(container));
       sharing(container);
     }
     const toManager = container.querySelector('a[href*="?code="]');
