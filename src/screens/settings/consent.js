@@ -46,7 +46,8 @@ export function openConsentSheet(onDone) {
       ${check('required', '근무·휴게 기록 (필수)', '근무 종료 시각, 휴게를 쉬었는지, 교대 유형', cur.required)}
       ${check('reaction', '근무 중 반응속도 (선택)', '휴게 시점을 정하는 데 써요', cur.reaction)}
       ${check('fatigue', '근무 전후 졸림 변화 (선택)', '근무표를 고치는 데 써요', cur.fatigue)}
-      <li><b>보내지 않는 것</b>이름·연락처, 잠든·깬 시각, 몸 상태</li>
+      <li><b>익명 통계에 포함하지 않는 정보</b>이름·연락처, 잠든 시각과 깬 시각, 몸 상태</li>
+      <li><b>관리자에게 근무조정을 요청할 때</b>요청자 이름, 근무 일정, 요청 사유가 전달돼요. 수면시간과 피로도 등은 사용자가 선택한 경우에만 공유해요.</li>
     </ul>
     <p class="consent-err" role="alert"></p>
     <p class="set-p">동의하지 않아도 모든 기능을 쓸 수 있고 평가·급여에 영향이 없어요. 설정에서 언제든 바꿀 수 있어요.</p>
