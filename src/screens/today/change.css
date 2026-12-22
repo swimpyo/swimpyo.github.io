@@ -121,3 +121,60 @@
 .changeCode code {
   letter-spacing: 0.08em;
 }
+
+.shiftRequest .shareFields {
+  min-width: 0;
+}
+.shareFields legend {
+  font-weight: 700;
+}
+.shareFields label {
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.shareFields b {
+  margin-left: auto;
+  font-size: 14px;
+  text-align: right;
+}
+.shareFields input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.shareFields textarea {
+  margin-top: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.shareFields textarea[hidden] {
+  display: none;
+}
+.sharePreview {
+  padding: 16px;
+  background: var(--level-green);
+  color: var(--level-green-ink);
+  border-radius: 16px;
+  min-width: 0;
+}
+.sharePreview div {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+@media (max-width: 370px) {
+  .shareFields label {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .shareFields b {
+    font-size: 12px;
+  }
+}
