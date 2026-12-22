@@ -37,48 +37,22 @@ export function openConsentSheet(onDone) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
 
   const cur = getConsentScopes();
+  const check = (name, title, desc, on) => `<li><label class="consent-check">
+    <span><b>${title}</b><small>${desc}</small></span>
+    <input type="checkbox" name="${name}" ${on ? 'checked' : ''}></label></li>`;
   const close = openSheet('익명 데이터 수집 동의', `
-    <p class="consent-banner">수집되는 모든 정보는 <b>개인을 알 수 없는 익명 데이터</b>로만 모아 <b>근무환경 개선</b>을 위해서만 사용해요.</p>
-
-    <div class="consent-group">
-      <div class="consent-head">
-        <strong>1. 반드시 수집이 필요한 정보</strong>
-        <span class="consent-tag req">필수 · 익명</span>
-      </div>
-      <label class="consent-check">
-        <input type="checkbox" name="required" ${cur.required ? 'checked' : ''}>
-        <span><b>근무·휴게 기본 운영 기록</b><small>근무 종료 시각, 휴게 여부(정상·지연·누락), 교대 유형 · 인력 및 휴게 개선에 꼭 필요한 최소 정보</small></span>
-      </label>
-    </div>
-
-    <div class="consent-group">
-      <div class="consent-head">
-        <strong>2. 선택적 수집 정보</strong>
-        <span class="consent-tag opt">선택 · 익명</span>
-      </div>
-      <label class="consent-check">
-        <input type="checkbox" name="reaction" ${cur.reaction ? 'checked' : ''}>
-        <span><b>근무 중 반응속도</b><small>통계적 분석을 통한 야간·연장 근무 피로 패턴 및 휴게 시점 개선</small></span>
-      </label>
-      <label class="consent-check">
-        <input type="checkbox" name="fatigue" ${cur.fatigue ? 'checked' : ''}>
-        <span><b>근무 전후 졸림 변화</b><small>교대 전후 피로 상승 구간 분석 및 근무표 개선</small></span>
-      </label>
-    </div>
-
-    <div class="consent-group never">
-      <div class="consent-head">
-        <strong>3. 절대 수집하지 않을 정보</strong>
-        <span class="consent-tag never">절대 미수집</span>
-      </div>
-      <p class="consent-never-txt">이름·연락처 등 개인 식별 정보, 수면 상세 기록(잠든/깬 시각), 몸 상태·증상 체크는 <b>이 기기 안에만 보관</b>하며 절대 수집·전송하지 않아요.</p>
-    </div>
-
+    <p class="set-p">개인을 알 수 없게 모아 근무환경 개선에만 써요.</p>
+    <ul class="set-list">
+      ${check('required', '근무·휴게 기록 (필수)', '근무 종료 시각, 휴게를 쉬었는지, 교대 유형', cur.required)}
+      ${check('reaction', '근무 중 반응속도 (선택)', '휴게 시점을 정하는 데 써요', cur.reaction)}
+      ${check('fatigue', '근무 전후 졸림 변화 (선택)', '근무표를 고치는 데 써요', cur.fatigue)}
+      <li><b>보내지 않는 것</b>이름·연락처, 잠든·깬 시각, 몸 상태</li>
+    </ul>
     <p class="consent-err" role="alert"></p>
-    <p class="set-p">동의하지 않아도 앱의 모든 기능을 쓸 수 있고 평가·급여에 영향이 없어요. 설정에서 언제든 바꿀 수 있어요. (시연 중이라 실제로 외부 전송하지 않아요)</p>
+    <p class="set-p">동의하지 않아도 모든 기능을 쓸 수 있고 평가·급여에 영향이 없어요. 설정에서 언제든 바꿀 수 있어요.</p>
     <div class="set-actions">
-      <button class="btn" data-save>선택한 내용으로 동의하기</button>
-      <button class="link" data-no>동의하지 않고 기기에서만 쓰기</button>
+      <button class="btn" data-save>동의하기</button>
+      <button class="link" data-no>동의하지 않을게요</button>
     </div>`);
 
   const sheet = document.querySelector('.sheet-backdrop:last-of-type .sheet');
@@ -97,7 +71,7 @@ export function openConsentSheet(onDone) {
     const reaction = sheet.querySelector('[name="reaction"]').checked;
     const fatigue = sheet.querySelector('[name="fatigue"]').checked;
     if (!required) {
-      errEl.textContent = "필수 익명 항목에 동의하거나 아래 '동의하지 않고 기기에서만 쓰기'를 눌러 주세요";
+      errEl.textContent = "필수 항목을 선택하거나 '동의하지 않을게요'를 눌러 주세요";
       return;
     }
     const opts = [reaction && '반응속도', fatigue && '졸림 변화'].filter(Boolean);

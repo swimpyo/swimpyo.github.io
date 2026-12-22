@@ -9,12 +9,16 @@ export async function askPermission() {
   return Notification.permission;
 }
 
+/** 설정의 알림 스위치 하나가 함께 켜고 끄는 카드들 */
+const GROUP = { screen: 'sleep', coffee: 'caffeine' };
+export const isCardOn = (cards, type) => cards[GROUP[type] || type] !== false;
+
 /** 카드 목록을 알림 목록으로 바꿔요. 수면 중에는 빼고, 하루 최대 개수를 넘으면 뒤에서 잘라요. */
 export function toNotifications(cards, settings) {
   const quiet = cards.filter((c) => QUIET.includes(c.type) && c.end);
   const inQuiet = (t) => quiet.some((q) => t > q.start && t < q.end);
   return cards
-    .filter((c) => c.type === 'check' || c.type === 'shift' || settings.cards[c.type] !== false)
+    .filter((c) => isCardOn(settings.cards, c.type))
     .filter((c) => !inQuiet(c.start))
     .slice(0, settings.maxPushPerDay)
     .map((c) => ({ at: c.start, title: c.title, type: c.type }));

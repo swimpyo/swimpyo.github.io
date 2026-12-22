@@ -8,8 +8,11 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased;
-  font-synthesis: none;  /* 굵은 글씨가 없는 글꼴이라 가짜 굵기를 만들지 않아요 */
+html { background: var(--bg); }
+body { color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased;
+  font-synthesis: none;  /* 굵은 글씨가 없는 글꼴이라 가짜 굵기를 만들지 않아요 */ }
+/* 종이 얼룩은 화면에 고정한 한 겹으로 깔아요. body 에 깔면 한 화면 높이마다 되풀이돼 스크롤할 때 경계가 보여요 */
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%), radial-gradient(circle at 80% 90%, rgba(120,90,40,.08), transparent 45%); }
 #app { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; padding-bottom: 84px; }
 h1, h2, h3, b, strong { font-weight: normal; }

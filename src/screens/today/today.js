@@ -10,6 +10,7 @@ import { artFor } from '../../ui/art.js';
 import { go, query } from '../../core/router.js';
 import { load } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
+import { isCardOn } from '../../core/notify.js';
 import { nextShift, lastShift, lastStarted } from '../../core/selectors.js';
 import { shiftRange, fmtTime, fmtDay } from '../../core/time.js';
 import { EVIDENCE, EVIDENCE_NOTE } from '../../data/evidence.js';
@@ -58,7 +59,10 @@ const lenText = (a, b) => { const m = Math.round((b - a) / 60000); const h = Mat
 const todayBrand = () => `
   <div class="today-brand">
     <span class="brand">${logo(28)}쉼표</span>
-    <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
+    <span class="today-tools">
+      <button class="icon-btn" aria-label="발표 도구" data-go="/tools">${icon('stage', 22)}</button>
+      <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
+    </span>
   </div>`;
 
 export default function today(root) {
@@ -81,7 +85,7 @@ export default function today(root) {
   const ended = started && !(state.reports || []).some((r) => r.date === started.date)
     && Date.now() >= shiftRange(started).end - 3600000 && Date.now() <= shiftRange(started).end.getTime() + 12 * 3600000;
   const cards = getDayPlan(next, lastEnd, state.profile)
-    .filter((c) => c.type === 'check' || c.type === 'shift' || state.settings.cards[c.type] !== false)
+    .filter((c) => isCardOn(state.settings.cards, c.type))
     .filter((c) => (c.end || c.start) > now || c.type === 'check' || (SLEEPY(c) && now - c.end < KEEP_AFTER_MS))
     .concat(state.settings.cards.light !== false ? sunCards(now) : [])
     .sort((a, b) => a.start - b.start);

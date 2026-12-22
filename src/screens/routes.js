@@ -16,6 +16,7 @@ import correction from './correction/correction.js';
 import roster from './roster/roster.js';
 import settings from './settings/settings.js';
 import demo from './demo/demo.js';
+import tools from './settings/tools.js';
 import adjust from './adjust/adjust.js';
 
 export const routes = {
@@ -31,6 +32,7 @@ export const routes = {
   '/roster':   { render: roster,   tab: 'roster' },    // 근무표
   '/settings': { render: settings, tab: null },        // 받을 카드, 알림 (오늘 탭 톱니바퀴)
   '/adjust':   { render: adjust,   tab: null },        // 근무 변동: 입항 지연·작업 연장 → 바로 다시 계산 · ?eta=1
+  '/tools':    { render: tools,    tab: null },        // 발표 도구 (오늘 탭, 톱니바퀴 옆 아이콘)
   '/demo':     { render: demo,     tab: null },        // 발표 시연: 잠금화면 + 푸시 (docs/demo-flow.md)
 };
 export const defaultRoute = '/today';

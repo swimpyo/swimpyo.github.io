@@ -19,7 +19,7 @@ const C = {
   sleep: 'var(--night-card)', work: 'var(--surface-2)', workLine: 'var(--sub)',
   pressure: 'var(--ink)', rhythm: 'var(--sub)', warn: 'var(--signal-red)', grid: 'var(--line)', sub: 'var(--sub)',
 };
-const NOTE = '근무표 점수는 의료적 판단이 아니며, 건강 진단이나 위험도를 나타내지 않습니다. 피로도는 근무표와 추천 수면(기록이 있으면 실제 수면)으로 계산한 모델 예상값입니다.';
+const NOTE = '근무표 점수는 의료적 판단이 아니며, 건강 진단이나 위험도를 나타내지 않습니다. 피로도는 근무표와 추천 수면(기록이 있으면 실제 수면)으로 계산한 예상값입니다.';
 
 const HEALTH_NOTE = '공개된 수면 건강 자료를 바탕으로 한 일반 정보이며, 의료 상담이나 진단을 대신하지 않습니다.';
 let cancelAlarm = null; // 화면을 닫아도 앱이 열려 있으면 알림은 남아요

@@ -2,7 +2,6 @@ import { shiftRange, fmtLen } from '../../core/time.js';
 import { received } from '../../core/confirmed.js';
 import { query } from '../../core/router.js';
 import { load } from '../../core/store.js';
-import { sampleData } from '../../data/sample.js';
 
 import { beforeShift, estimateDuty } from './duty-score.js';
 export { beforeShift, estimateDuty };
@@ -36,11 +35,9 @@ export function dutyPanel(root, days) {
   const lastWithSleep = shifts.findLastIndex(s => shiftRange(s).start <= now && beforeShift(s, sleeps, now));
   const which = requested >= 0 ? requested : !beforeShift(shifts[closest], sleeps, now) && lastWithSleep >= 0
     ? lastWithSleep : closest;
-  const examples = sampleData().sleeps;
-  const demo = sleeps.some(s => examples.some(x => x.start===s.start && x.end===s.end));
   const options = shifts.map((s,i) => `<option value="${i}">${s.date.slice(5)} · ${s.start}–${s.type==='N'?'익일 ':''}${s.end} · 강도 ${s.grade}</option>`).join('');
   root.innerHTML = `<section class="wk-panel duty-panel">
-    <h2>내 컨디션 <small>${feed.month} · 관리자 확정</small></h2>
+    <h2>내 컨디션 <small>${feed.month} · 확정 근무</small></h2>
     <select aria-label="확정 근무 선택">${options}</select>
     <div class="duty-result" aria-live="polite"></div>
     ${current >= 0 ? '<button class="link" data-next>진행 중이거나 다음인 근무 보기</button>' : ''}
@@ -51,7 +48,7 @@ export function dutyPanel(root, days) {
       return `<button data-duty="${i}"><span>${s.date.slice(5)} ${s.start}</span><i style="width:${load/60*100}%"></i><span>${load.toFixed(1)}</span></button>`;
     }).join('')}
     <p>피로는 업무 부담 × 0.8에 근무 시간당 1점, 야간 10점, 7시간에서 부족한 수면 1시간당 7점(최대 35점)을 더해 100점으로 제한해요. 컨디션은 100에서 피로를 뺀 값이에요.</p>
-    <p>피로 40점 미만은 양호, 40~59점은 주의, 60점 이상은 휴식 권장이에요. 시연용 기준이며 의료 진단이나 작업 가능 여부를 판단하지 않아요.</p></details>
+    <p>피로 40점 미만은 양호, 40~59점은 주의, 60점 이상은 휴식 권장이에요. 의료 진단이나 작업 가능 여부를 판단하지 않아요.</p></details>
   </section>`;
   const select = root.querySelector('select');
   const result = root.querySelector('.duty-result');
@@ -65,15 +62,15 @@ export function dutyPanel(root, days) {
     const {load,hours,fatigue} = estimateDuty(s, minutes ?? alternative);
     const elapsed = shiftRange(s).end <= now;
     const sleepText = minutes ? '출근 전 24시간 수면 ' + fmtLen(minutes)
-      : alternative ? recent.date.slice(5) + ' 수면 ' + fmtLen(alternative) + ' 가정'
+      : alternative ? recent.date.slice(5) + ' 수면 ' + fmtLen(alternative) + ' 기준'
       : '출근 전 24시간에 완료한 수면이 없어요';
     result.innerHTML = `<p class="wk-help">${elapsed?'지난 배정':'확정 배정'} · ${fmtLen(Math.round(hours*60))} · 부담 ${load.toFixed(1)}점·시간${s.pause?' · 휴게 '+s.pause:''}</p>
-      <p class="duty-sleep">${sleepText}${demo?' · 예시 기록 포함':''}</p>
+      <p class="duty-sleep">${sleepText}</p>
       ${badge(fatigue)}
       ${!minutes && recent ? '<button class="link" data-compare></button>' : ''}`;
     const button = result.querySelector('[data-compare]');
     if (button) {
-      button.textContent = compare ? '가정 해제' : '최근 수면으로 가정해 보기';
+      button.textContent = compare ? '원래대로 보기' : '최근 수면으로 계산해 보기';
       button.onclick = () => show(!compare);
     }
     root.querySelectorAll('[data-duty]').forEach(b => b.setAttribute('aria-pressed',+b.dataset.duty===select.selectedIndex));

@@ -18,6 +18,7 @@ const P = {
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ship: '<path d="M3 15l2 5h14l2-5H3z"/><path d="M6 15V9h12v6M12 9V4M9 6h3"/><path d="M2 21c2 1 4 1 5 0 1 1 3 1 5 0 2 1 4 1 5 0 1 1 3 1 5 0"/>',
+  stage: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M10 8l5 2-5 2zM12 16v4M8 20h8"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
 };
 /** 쉼표 로고: 쉼표 모양 안에 물결과 작은 돛단배.

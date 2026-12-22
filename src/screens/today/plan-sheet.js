@@ -5,6 +5,7 @@ import { go } from '../../core/router.js';
 import { load } from '../../core/store.js';
 import { loadStyle } from '../../ui/funnel.js';
 import { getDayPlan } from '../../core/plan.js';
+import { isCardOn } from '../../core/notify.js';
 import { nextShift, lastShift } from '../../core/selectors.js';
 import { shiftRange, fmtTime, fmtDay, fmtLen } from '../../core/time.js';
 
@@ -22,7 +23,7 @@ export default function planSheet(root) {
   const now = new Date();
   const cards = next
     ? getDayPlan(next, last ? shiftRange(last).end : null, state.profile)
-      .filter((c) => c.type === 'check' || c.type === 'shift' || state.settings.cards[c.type] !== false)
+      .filter((c) => isCardOn(state.settings.cards, c.type))
     : [];
   // "지금" 선을 넣을 자리: 지금보다 늦게 시작하는 첫 일 앞 (진행 중이면 그 일 안에)
   const nowAt = cards.findIndex((c) => c.start > now);

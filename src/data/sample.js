@@ -88,4 +88,12 @@ export function reseed() {
   resetAll();
   ensureSeed();
 }
+/** 설정의 "처음 상태로 초기화". 이 앱이 저장한 것을 모두 지워요. 다시 열면 첫 사용처럼 샘플이 들어가요. */
+export function factoryReset() {
+  const mine = Object.values(KEYS);
+  Object.keys(localStorage)
+    .filter((k) => mine.includes(k) || /^(condition-coach|swimpyo|salus)/.test(k))
+    .forEach((k) => localStorage.removeItem(k));
+  sessionStorage.clear();
+}
 export { addMin };

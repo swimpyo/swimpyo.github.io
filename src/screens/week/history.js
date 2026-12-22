@@ -59,27 +59,27 @@ export function showHistory(root) {
     const x=i=>(i+.5)*300/count;
     const line=(key,stroke)=>`<polyline points="${bins.map((r,i)=>r[key]?x(i)+','+(100-r[key].score):'').join(' ')}" fill="none" stroke="${stroke}" stroke-width="2.5" ${key==='before'?'stroke-dasharray="4 4"':''}/>
       ${bins.map((r,i)=>r[key]?`<circle cx="${x(i)}" cy="${100-r[key].score}" r="3.6" fill="${stroke}" />`:'').join('')}`;
-    const metric=(name,field,format)=>`<div><small>${name}</small><strong>${format(after[field])}</strong><small>전 ${format(before[field])}</small></div>`;
+    const metric=(name,field,format)=>`<div><small>${name}</small><strong>${format(after[field])}</strong><small>작년 ${format(before[field])}</small></div>`;
     root.innerHTML=`
       <div class="wh-tabs" role="group" aria-label="기록 기간">${periods.map((s,i)=>`<button data-period="${i}" aria-pressed="${mode===i}">${s}</button>`).join('')}</div>
       <div class="wh-nav"><button aria-label="이전 기간" data-step="-1" ${index===0?'disabled':''}>‹</button>
         <b>${title}</b><button aria-label="다음 기간" data-step="1" ${index===limits[mode]?'disabled':''}>›</button></div>
       <section class="wk-panel">
-        <h2>컨디션 변화 <small>가상 기록 · 근무 ${after.count}일</small></h2>
+        <h2>컨디션 변화 <small>근무 ${after.count}일</small></h2>
         <div class="wh-score"><span>${before.score} → <strong>${after.score}</strong>점</span><b>${sign(after.score-before.score)}점</b></div>
-        <div class="wh-key"><span>사용 전 ’25</span><span>사용 후 ’26</span><span>사용 후 강도</span></div>
+        <div class="wh-key"><span>작년</span><span>올해</span><span>올해 강도</span></div>
         <div class="wh-graph">
           <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
             ${line('before','var(--sub)')}${line('after','var(--go)')}
           </svg>
           <div class="wh-axis"><span>100</span><span>50</span><span>0</span><span>5</span><span>0</span></div>
-          ${bins.map((r,i)=>`<button data-bin="${i}" aria-label="${r.range} ${r.after?'사용 전 '+r.before.score+'점, 사용 후 '+r.after.score+'점, 강도 '+r.after.grade:'휴무'}">
+          ${bins.map((r,i)=>`<button data-bin="${i}" aria-label="${r.range} ${r.after?'작년 '+r.before.score+'점, 올해 '+r.after.score+'점, 강도 '+r.after.grade:'휴무'}">
             ${r.after?'':'휴'}<i style="height:${(r.after?.grade||0)*10}px"></i><span>${r.label}</span></button>`).join('')}
         </div>
         <div class="wh-tip" aria-live="polite"></div>
         <div class="wh-stats">${metric('평균 강도','grade',n=>n+'/5')}${metric('출근 전 수면','minutes',fmtLen)}${metric('휴게 준수율','pause',n=>n+'%')}</div>
-        <p class="wk-help">2026년 1월부터 앱을 쓴 가상 사례예요. 작년 같은 기간과 비교했어요. ${mode===2?'가로축은 월이에요.':mode===1?'1일부터 7일씩 묶었어요.':''} 그래프를 누르면 구간별 기록을 볼 수 있어요.</p>
-        <details><summary>계산 기준</summary><p>8시간 교대 근무일에 한해 확정표와 같은 방식으로 근무 강도·야간 여부·수면을 반영했어요. 컨디션은 100에서 예상 피로를 뺀 값이에요. 휴게 준수율은 제때 쉰 근무일의 비율이에요. 개인 입력과 분리된 예시로 앱의 실제 효과를 뜻하지 않아요.</p></details>
+        <p class="wk-help">작년 같은 기간과 비교했어요. ${mode===2?'가로축은 월이에요.':mode===1?'1일부터 7일씩 묶었어요.':''} 그래프를 누르면 구간별 기록을 볼 수 있어요.</p>
+        <details><summary>계산 기준</summary><p>근무 강도·야간 여부·수면을 반영했어요. 컨디션은 100에서 예상 피로를 뺀 값이에요. 휴게 준수율은 제때 쉰 근무일의 비율이에요.</p></details>
       </section>`;
     function choose(i) {
       const r=bins[i];

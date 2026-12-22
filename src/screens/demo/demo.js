@@ -10,6 +10,7 @@
 import { go } from '../../core/router.js';
 import { load, addCare } from '../../core/store.js';
 import { getDayPlan } from '../../core/plan.js';
+import { isCardOn } from '../../core/notify.js';
 import { nextShift, recentDays } from '../../core/selectors.js';
 import { RULES } from '../../core/fatigue.js';
 import { recordSleep } from '../../salus/sleep-records.js';
@@ -49,7 +50,7 @@ function buildScenes(state) {
   // 근무를 마친 뒤의 관리 계획: 그다음 근무를 기준으로 거꾸로 계산해요 (없으면 같은 근무를 다음 날로 가정)
   const after = state.shifts.find((s) => s.type !== 'OFF' && s.date > shift.date)
     || { ...shift, date: toISO(addMin(start, 24 * 60 * 2)).slice(0, 10) };
-  const plan = getDayPlan(after, endAt, state.profile).filter((c) => CARE[c.type]);
+  const plan = getDayPlan(after, endAt, state.profile).filter((c) => CARE[c.type] && isCardOn(state.settings.cards, c.type));
   const sleep = plan.find((c) => c.type === 'sleep');
   if (sleep) plan.push({ type: 'sun', start: addMin(sleep.end, 20), end: addMin(sleep.end, 50) });
   const care = plan.sort((a, b) => a.start - b.start).map((c) => {
