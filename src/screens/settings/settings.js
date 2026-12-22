@@ -29,6 +29,11 @@ export default function settings(root) {
         <span><b>회사 집계에 참여</b><small>${SHARE_TEXT[share]}</small></span>${icon('right', 20)}
       </button>
 
+      <h2>관리자 연동</h2>
+      <button class="set-row" data-go="/biz-test">
+        <span><b>관리자 연동 테스트</b><small>가상 근무로 휴게 지원을 확인해요</small></span>${icon('right', 20)}
+      </button>
+
       <h2>발표 시연</h2>
       <button class="btn" data-go="/demo">시연 시작 · 잠금화면 푸시</button>
       <button class="link" data-demo-light>햇빛 확인 시연 근무표 넣기</button>

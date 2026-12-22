@@ -57,7 +57,6 @@ const lenText = (a, b) => { const m = Math.round((b - a) / 60000); const h = Mat
 const todayBrand = () => `
   <div class="today-brand">
     <span class="brand">${logo(28)}쉼표</span>
-    <button class="today-biz" data-go="/biz-test">${icon('badge', 17)}관리자 연동 테스트</button>
     <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
   </div>`;
 
