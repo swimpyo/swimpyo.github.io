@@ -5,6 +5,7 @@
 // 하단 탭: 오늘 / 주간 / 근무표. 설정은 오늘 탭 오른쪽 위 톱니바퀴로 들어가요.
 // tab 이 null 인 화면은 하단 탭을 숨기고, 화면 안의 뒤로·닫기로 나가요.
 import today from './today/today.js';
+import bizTest from './today/biz-test.js';
 import plan from './today/plan-sheet.js';
 import precheck from './precheck/precheck.js';
 import midcheck from './midcheck/midcheck.js';
@@ -19,6 +20,7 @@ import adjust from './adjust/adjust.js';
 
 export const routes = {
   '/today':    { render: today,    tab: 'today' },     // 오늘 탭 (지금 할 일)
+  '/biz-test': { render: bizTest,  tab: null },        // 가상 배정 한 건으로 관리자 연동 테스트
   '/plan':     { render: plan,     tab: 'today' },     // 전체 계획 시트
   '/precheck': { render: precheck, tab: null },        // 근무 전 체크 (한 문항씩)
   '/midcheck': { render: midcheck, tab: null },        // 근무 중 체크
