@@ -11,6 +11,7 @@ import { openSheet, loadStyle, toast } from '../../ui/funnel.js';
 import { load, setSettings } from '../../core/store.js';
 import { reseed } from '../../data/sample.js';
 import { seedLightDemo } from '../../salus/demo.js';
+import { received, importFile, forget } from '../../core/confirmed.js';
 
 loadStyle(new URL('./settings.css', import.meta.url));
 
@@ -19,6 +20,7 @@ const SHARE_TEXT = { true: '참여 중', false: '참여 안 함', null: '아직 
 export default function settings(root) {
   const draw = () => {
     const { share } = load().settings;
+    const feed = received();
     root.innerHTML = `<section class="set">
       <div class="set-head">
         <button class="icon-btn" data-back aria-label="오늘 탭으로">${icon('back')}</button>
@@ -30,6 +32,11 @@ export default function settings(root) {
       </button>
 
       <h2>관리자 연동</h2>
+      <button class="set-row" data-import>
+        <span><b>확정 근무표 불러오기</b><small>${feed ? feed.month + ' · 새 파일로 교체' : '쉼표 비즈에서 저장한 개인 확정표 · JSON'}</small></span>${icon('right', 20)}
+      </button>
+      <input type="file" accept=".json,application/json" hidden data-file>
+      ${feed ? '<button class="link" data-forget>확정표 연결 해제 · 내 근무표로 돌아가기</button>' : ''}
       <button class="set-row" data-go="/biz-test">
         <span><b>관리자 연동 테스트</b><small>가상 근무로 휴게 지원을 확인해요</small></span>${icon('right', 20)}
       </button>
@@ -42,6 +49,20 @@ export default function settings(root) {
     root.querySelector('[data-back]').onclick = () => go('/today');
     root.querySelector('[data-reset]').onclick = () => { reseed(); toast('샘플 데이터를 다시 넣었어요'); go('/today'); };
     root.querySelector('[data-share]').onclick = askShare;
+    const file = root.querySelector('[data-file]');
+    root.querySelector('[data-import]').onclick = () => file.click();
+    file.onchange = async () => {
+      const item = file.files[0];
+      if (!item) return;
+      try {
+        if (item.size > 65536) throw Error('size');
+        importFile(JSON.parse(await item.text()));
+        go('/week');
+      } catch { toast('파일을 확인해 주세요', '강도가 포함된 개인 확정표만 불러올 수 있어요'); }
+      file.value = '';
+    };
+    const remove = root.querySelector('[data-forget]');
+    if (remove) remove.onclick = () => { forget(); draw(); toast('개인 근무표로 돌아왔어요'); };
     // 12/21 주 · 12/22 휴 · 12/23 휴 · 12/24 주 (src/data/mock-light.json 시각과 맞음)
     root.querySelector('[data-demo-light]').onclick = () => { seedLightDemo(); toast('햇빛 시연 근무표를 넣었어요'); go('/today'); };
   };

@@ -158,7 +158,8 @@ export default function today(root) {
         <div class="dots" aria-hidden="true">${cards.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
         <nav class="today-links">
           <button class="link" data-go="/plan">하루 계획</button>
-          <button class="link" data-go="/adjust">${moved ? '바뀐 근무 시간 보기' : '근무 시간이 바뀌었어요'}</button>
+          ${next.grade ? `<button class="link" data-go="/week?duty=${next.date}">확정 강도 ${next.grade}/5 · 내 컨디션</button>` :
+            `<button class="link" data-go="/adjust">${moved ? '바뀐 근무 시간 보기' : '근무 시간이 바뀌었어요'}</button>`}
         </nav>
       </section>`;
     root.querySelectorAll('[data-step]').forEach((b) => { b.onclick = () => { i = (i + Number(b.dataset.step) + cards.length) % cards.length; draw(); }; });

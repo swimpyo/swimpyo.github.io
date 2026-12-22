@@ -4,8 +4,10 @@ import { startRouter } from './core/router.js';
 import { routes } from './screens/routes.js';
 import { renderTabbar } from './ui/tabbar.js';
 import { ensureSeed } from './data/sample.js';
+import { listenForDuty } from './core/confirmed.js';
 
 ensureSeed();
+listenForDuty();
 startRouter(routes, document.getElementById('app'), (route) => {
   renderTabbar(document.getElementById('tabbar'), route);
 });
