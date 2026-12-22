@@ -1,3 +1,4 @@
+import { sampleDuty } from '../../data/rotation.js';
 import { estimateDuty } from './duty-score.js';
 import { fmtLen } from '../../core/time.js';
 
@@ -6,16 +7,16 @@ const days = Array.from({length:365}, (_, i) => {
   const date = new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);
   const month = Number(date.slice(5,7));
   const day = Number(date.slice(8));
-  const night = i%7 === 1 || i%7 === 2;
+  const night = sampleDuty(date) === 'N';
   function shift(after) {
     const progress = after ? 0.4 + 0.6*i/364 : 0;
     const grade = Math.max(1, 2 + (i*7 + Math.floor(i/9))%4 - Number((i*43)%100 < 72*progress));
     const minutes = 285 + (i*53)%116 + Math.round(77*progress);
     const pause = (i*37)%100 < 53 + progress*39;
-    const duty = {date,grade,type:night?'N':'D',start:night?'22:00':'08:00',end:night?'06:00':'16:00'};
+    const duty = {date,grade,type:night?'N':'D',start:night?'19:00':'07:00',end:night?'06:00':'18:00'};
     return {grade,minutes,pause,score:100-estimateDuty(duty,minutes).fatigue};
   }
-  const off = [3,6].includes(i%7);
+  const off = sampleDuty(date) === 'OFF';
   return {month,day,before:off?null:shift(false),after:off?null:shift(true)};
 });
 

@@ -86,7 +86,7 @@ export default function change(root) {
       actions = '',
       tag = '',
       note = '';
-    const shift = `<div class="changeSlot">${moon(50)}<div><small>12월 22일 · A선 컨테이너 검수</small><strong>20:00 – 익일 08:00</strong></div><span>강도 4/5</span></div>`;
+    const shift = `<div class="changeSlot">${moon(50)}<div><small>12월 22일 · A선 컨테이너 검수</small><strong>19:00 – 익일 06:00</strong></div><span>강도 4/5</span></div>`;
     if (!state && standby) {
       title = declined ? '배정을 거절했어요' : '대체 근무 요청 확인';
       note = declined
@@ -124,7 +124,7 @@ export default function change(root) {
         note = standby
           ? '대기에서 A선 야간 검수로 변경됐어요.'
           : 'A선 검수는 ' + state.name + ' 님이 맡아요.';
-        body = `<div class="changeResult"><small>12월 22일 · 변경 전 → 변경 후</small><strong>${standby ? '대기 → 야간 검수' : '야간 검수 → 휴무'}</strong>${standby ? '20:00 – 익일 08:00' : '기존 근무 20:00 – 익일 08:00 해제'}</div>`;
+        body = `<div class="changeResult"><small>12월 22일 · 변경 전 → 변경 후</small><strong>${standby ? '대기 → 야간 검수' : '야간 검수 → 휴무'}</strong>${standby ? '19:00 – 익일 06:00' : '기존 근무 19:00 – 익일 06:00 해제'}</div>`;
         actions =
           link('#roster?change=' + role, '변경된 근무표 확인') +
           (joinedHere() ? link(managerUrl, '관리자 화면', 'link') : '');

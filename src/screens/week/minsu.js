@@ -3,7 +3,7 @@ import { addMin, hoursBetween, parse, shiftRange, toISO } from '../../core/time.
 import { RULES } from '../../core/fatigue.js';
 import { diary, forecast, quality, tasks } from './estimate.js';
 
-const night = { date: '2026-12-21', type: 'N', start: '20:00', end: '08:00' };
+const night = { date: '2026-12-21', type: 'N', start: '19:00', end: '06:00' };
 const sleep = (start, end) => ({ start: '2026-12-' + start, end: '2026-12-' + end, nap: false });
 
 export const minsu = {
@@ -13,15 +13,15 @@ export const minsu = {
   duty: { time: '04:00–06:00', task: '표식 재확인', minutes: 120, focusBefore: 300 },
   // 쉼표 비즈 1선석의 자격·시간 확인을 통과한 두 후보예요.
   candidates: [{ name: '손현우', focus: 60 }, { name: '강민지', focus: 90 }],
-  // 깬 날 기준. 야간 → 야간 → 휴무 → 휴무 → 주간 → 주간 → 야간.
+  // 깬 날 기준. 주간 → 주간 → 휴무 → 휴무 → 주간 → 야간 → 야간.
   sleeps: [
-    sleep('15T00:30', '15T08:00'),
-    sleep('16T09:30', '16T15:30'),
-    sleep('17T09:30', '17T16:00'),
+    sleep('14T22:30', '15T06:00'),
+    sleep('16T00:00', '16T06:00'),
+    sleep('17T00:30', '17T07:00'),
     sleep('17T22:30', '18T06:30'),
     sleep('18T23:30', '19T06:00'),
     sleep('20T00:30', '20T06:00'),
-    sleep('21T01:30', '21T06:00'),
+    sleep('21T07:30', '21T12:00'),
   ],
   check: {
     at: '2026-12-22T01:40', rating: 2, answer: '많이 피곤해요',

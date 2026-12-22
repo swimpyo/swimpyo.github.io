@@ -72,7 +72,7 @@ export function showMinsu(root, exit) {
         <h3>1선석 · ${duty.time} ${duty.task}</h3>
         <p>조정 요청 접수 → ${person.name} 님 인수 수락 → 김민수 님 변경 확인</p>
         ${handover(person)}
-        <p>두 사람 모두 오전 8시 퇴근이에요. 실제 인계는 현장에서 따로 확인해요.</p>
+        <p>두 사람 모두 오전 6시 퇴근이에요. 실제 인계는 현장에서 따로 확인해요.</p>
       </div>`);
 
     function scene({ role = workerName, stamp, title, sub, body = '', action, more, onMore, finish, options, onPick }) {
@@ -112,7 +112,7 @@ export function showMinsu(root, exit) {
         scene({
           stamp: '12.21 · 출근 전', title: `오늘 ${fmtLen(data.last)} 잤어요.\n기록이 맞나요?`,
           sub: `${worker.station} ${worker.team} 검수원이에요. 오늘 밤엔 집중 검수 ${before.focus}시간이 예정돼 있어요.`,
-          body: `<div class="ms-night">${moon(68)}<div>12월 21일 야간 근무<b>20:00 → 다음 날 08:00</b></div></div>
+          body: `<div class="ms-night">${moon(68)}<div>12월 21일 야간 근무<b>19:00 → 다음 날 06:00</b></div></div>
             <div class="ms-ledger">${row('23:00–02:00', '번호·봉인 대조')}${row(duty.time, duty.task)}</div>
             ${note(`최근 일주일 중 ${data.shortDays}일은 ${RULES.sleepYellow}시간보다 적게 잤어요.\n근무 중에 한 번 더 확인할게요.`)}`,
           action: '맞아요 · 근무 중 점검으로', more: '최근 7일 수면 보기', onMore: () => recordsSheet(data),
@@ -163,7 +163,7 @@ export function showMinsu(root, exit) {
           sub: '김민수 님이 맡은 화물 표식을 대신 확인해요. 내 업무와 퇴근 시각을 먼저 확인해 주세요.',
           body: `<div class="ms-ledger"><h2>광양항 1선석 · ${duty.task}</h2>
             ${row('담당 시간', duty.time)}${row('내 집중 검수', fmtLen(person.focus) + ' → ' + fmtLen(person.focus + duty.minutes))}
-            ${row('퇴근 시각', '오전 8시 그대로')}</div>`,
+            ${row('퇴근 시각', '오전 6시 그대로')}</div>`,
           action: '인수 수락하기', more: '관리자로 돌아가 후보 다시 고르기', onMore: () => draw(4),
         });
         break;
@@ -172,7 +172,7 @@ export function showMinsu(root, exit) {
           role: manager, stamp: '쉼표 비즈 · 인수 수락', title: '업무를 나눠서\n근무표에 반영했어요',
           sub: `${person.name} 님이 새벽 재확인을 맡아요. 김민수 님은 같은 시간에 호출에 대비해요.`,
           body: `${handover(person)}
-            <div class="ms-ledger">${row('김민수 · 04~06시', '지원 대기')}${row('두 사람 퇴근', '08:00 유지')}${row('김민수 확인', '대기 중')}</div>
+            <div class="ms-ledger">${row('김민수 · 04~06시', '지원 대기')}${row('두 사람 퇴근', '06:00 유지')}${row('김민수 확인', '대기 중')}</div>
             ${note('지원 대기도 근무예요. 실제 인계는 현장에서 따로 확인해요.')}`,
           action: '김민수 앱에서 변경 알림 보기',
         });
@@ -180,14 +180,14 @@ export function showMinsu(root, exit) {
       case 7:
         scene({
           stamp: '배정 변경 알림', title: '새벽 4시부터\n지원 대기로 바뀌었어요',
-          sub: `${person.name} 님이 표식을 확인해요. 내 집중 검수는 ${before.focus}시간에서 ${after.focus}시간으로 줄고, 오전 8시에 퇴근해요.`,
+          sub: `${person.name} 님이 표식을 확인해요. 내 집중 검수는 ${before.focus}시간에서 ${after.focus}시간으로 줄고, 오전 6시에 퇴근해요.`,
           body: `${compare(data)}${note('지원 대기 중에도 호출을 받을 수 있어요.')}`,
           action: '배정 확인 · 수면 계획 세우기',
         });
         break;
       case 8:
         scene({
-          stamp: '12.22 · 08:00 퇴근', title: '다음 야간 근무 전에\n얼마나 잘까요?',
+          stamp: '12.22 · 06:00 퇴근', title: '다음 야간 근무 전에\n얼마나 잘까요?',
           sub: `이동과 준비에 ${fmtLen(plan.travel)}이 걸려요. ${fmtTime(parse(data.planned.start))}부터 잘 시간을 잡아 봐요.`,
           body: `<div class="ms-pick" role="group" aria-label="수면 목표">${[420, 450].map(n =>
             `<button data-choice><b>${fmtLen(n)}</b>${icon('check', 18)}</button>`).join('')}</div>

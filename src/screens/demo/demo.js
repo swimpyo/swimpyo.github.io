@@ -43,7 +43,7 @@ const CARE = {
 
 function buildScenes(state) {
   const now = new Date();
-  const shift = nextShift(state) || { date: toISO(now).slice(0, 10), start: '21:00', end: '08:00', type: 'N' };
+  const shift = nextShift(state) || { date: toISO(now).slice(0, 10), start: '19:00', end: '06:00', type: 'N' };
   const { start, end } = shiftRange(shift);
   const port = portStatus(shift);
   const endAt = addMin(end, OVER_MIN);

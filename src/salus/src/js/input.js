@@ -3,9 +3,9 @@ import { DAY, toMin, hmToClock, dayStart, fmtDate, overlap } from './time.js';
 
 /** §1-1 기본 근무 시각 */
 export const DEFAULT_SHIFT_TIMES = {
-  D: { start: '07:00', end: '15:00' },
+  D: { start: '07:00', end: '18:00' },
   E: { start: '14:00', end: '22:00' },
-  N: { start: '21:00', end: '08:00' },
+  N: { start: '19:00', end: '06:00' },
 };
 
 /**
