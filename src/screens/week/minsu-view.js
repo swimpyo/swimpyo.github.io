@@ -72,7 +72,7 @@ export function showMinsu(root, exit) {
         <h3>1선석 · ${duty.time} ${duty.task}</h3>
         <p>조정 요청 접수 → ${person.name} 님 인수 수락 → 김민수 님 변경 확인</p>
         ${handover(person)}
-        <p>두 사람 모두 오전 8시 퇴근이에요. 실제 인계와 휴게는 현장에서 따로 확인해요.</p>
+        <p>두 사람 모두 오전 8시 퇴근이에요. 실제 인계는 현장에서 따로 확인해요.</p>
       </div>`);
 
     function scene({ role = workerName, stamp, title, sub, body = '', action, more, onMore, finish, options, onPick }) {
@@ -136,7 +136,7 @@ export function showMinsu(root, exit) {
             <div class="ms-request"><h2>관리자에게 보이는 요청</h2>
               <p>김민수 · 1선석 · ${duty.time}<br>표식 재확인을 다른 검수원에게 맡겨 주세요.</p>
             </div>${note('수면 시간과 피로 응답은 나만 볼 수 있어요.')}`,
-          action: '업무 조정 요청하기', more: '예상 피로는 어떻게 계산해요?',
+          action: '근무 조정 요청하기', more: '예상 피로는 어떻게 계산해요?',
           onMore: () => openSheet('두 배정을 비교했어요', `<div class="ms-sheet">
             <p>최근 수면 ${fmtLen(data.last)}, ‘${ratings[rating]}’ 응답, 몸의 신호 ${check.signals.length}개와 12월 기상 예시를 적용했어요.</p>
             <p>${check.signals.join(' · ')}</p>
@@ -173,7 +173,7 @@ export function showMinsu(root, exit) {
           sub: `${person.name} 님이 새벽 재확인을 맡아요. 김민수 님은 같은 시간에 호출에 대비해요.`,
           body: `${handover(person)}
             <div class="ms-ledger">${row('김민수 · 04~06시', '지원 대기')}${row('두 사람 퇴근', '08:00 유지')}${row('김민수 확인', '대기 중')}</div>
-            ${note('지원 대기도 근무예요. 실제 인계와 휴게는 따로 확인해요.')}`,
+            ${note('지원 대기도 근무예요. 실제 인계는 현장에서 따로 확인해요.')}`,
           action: '김민수 앱에서 변경 알림 보기',
         });
         break;
@@ -181,7 +181,7 @@ export function showMinsu(root, exit) {
         scene({
           stamp: '배정 변경 알림', title: '새벽 4시부터\n지원 대기로 바뀌었어요',
           sub: `${person.name} 님이 표식을 확인해요. 내 집중 검수는 ${before.focus}시간에서 ${after.focus}시간으로 줄고, 오전 8시에 퇴근해요.`,
-          body: `${compare(data)}${note('지원 대기 중에도 호출을 받을 수 있어요. 정해진 휴게는 따로 챙겨요.')}`,
+          body: `${compare(data)}${note('지원 대기 중에도 호출을 받을 수 있어요.')}`,
           action: '배정 확인 · 수면 계획 세우기',
         });
         break;
