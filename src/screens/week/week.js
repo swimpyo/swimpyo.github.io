@@ -13,6 +13,7 @@ import { RULES, getWeekWarning, LEVEL_LABEL } from '../../core/fatigue.js';
 import { parse, fmtTime, fmtDay, shiftRange } from '../../core/time.js';
 import { REST, SLEEPINESS_5, INTENSITY_5 } from '../../data/scales.js';
 import { showEstimates } from './insights.js';
+import { showHistory } from './history.js';
 
 loadStyle(new URL('./week.css', import.meta.url));
 
@@ -39,7 +40,9 @@ export default function week(root) {
       <div class="wk-switch" role="group" aria-label="주간 보기">
         <button data-mode="records">수면 기록</button>
         <button data-mode="scores">점수와 예측</button>
+        <button data-mode="history">변화 추이</button>
       </div>
+      <div class="wk-history" hidden></div>
       <div class="wk-estimates" hidden></div>
       <div class="wk-records">
       <p class="wk-warn ${warn.level}"><span class="wk-dot ${warn.level}" aria-hidden="true"></span>${warn.text}</p>
@@ -67,14 +70,19 @@ export default function week(root) {
     </section>`;
 
   const estimates = root.querySelector('.wk-estimates');
+  const history = root.querySelector('.wk-history');
   function select(mode) {
+    history.hidden = mode !== 'history';
+    root.querySelector('.wk-head h1').textContent = history.hidden ? '최근 7일' : '나의 기록';
+    root.querySelector('.wk-head span').hidden = !history.hidden;
+    if (!history.hidden && !history.childElementCount) showHistory(history);
     root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
     root.querySelector('.wk-records').hidden = mode !== 'records';
     estimates.hidden = mode !== 'scores';
     if (!estimates.hidden && !estimates.childElementCount) showEstimates(estimates, days);
   }
   root.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => select(b.dataset.mode); });
-  select(query().saved ? 'records' : 'scores');
+  select(query().saved ? 'records' : query().view === 'history' ? 'history' : 'scores');
   root.querySelector('[data-go]').onclick = () => go('/sleep');
   root.querySelectorAll('.wk-col').forEach((b) => { b.onclick = () => openDay(days[Number(b.dataset.i)], state); });
   // 수면 기록·정정 요청을 저장하고 막 왔으면 그날 막대를 반짝이고 상세를 열어요
