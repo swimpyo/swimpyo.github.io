@@ -14,7 +14,8 @@ export default function tools(root) {
     <div class="set-head">
       <button class="icon-btn" data-back aria-label="오늘 탭으로">${icon('back')}</button>
       <h1>발표 도구</h1></div>
-    <button class="btn" data-demo>시연 시작 · 잠금화면 푸시</button>
+    <button class="btn" data-change>컨디션 나쁨 · 근무 조정 시연</button>
+    <button class="btn light" data-demo>시연 시작 · 잠금화면 푸시</button>
     <button class="btn light" data-reset>샘플 데이터 다시 넣기</button>
     <button class="btn light" data-wipe>처음 상태로 초기화</button>
     <button class="link" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
@@ -25,6 +26,7 @@ export default function tools(root) {
     </button></section>`;
   const on = (sel, fn) => { root.querySelector(sel).onclick = fn; };
   on('[data-back]', () => go('/today'));
+  on('[data-change]', () => go('/shift-change'));
   on('[data-demo]', () => go('/demo'));
   on('[data-biz]', () => go('/biz-test'));
   on('[data-reset]', () => { resetConsentPrompt(); reseed(); toast('샘플 데이터를 다시 넣었어요'); go('/today'); });

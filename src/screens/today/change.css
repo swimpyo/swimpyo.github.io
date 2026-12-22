@@ -1,0 +1,123 @@
+.shiftRequest {
+  padding: 18px 24px;
+  display: grid;
+  gap: 18px;
+  word-break: keep-all;
+  line-height: 1.6;
+}
+.changeHead,
+.changeSlot,
+.changePrivate,
+.changeActions a,
+.shiftRequest label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.changeHead {
+  margin-left: -12px;
+  font-size: 15px;
+  color: var(--sub);
+}
+.shiftRequest h1,
+.shiftRequest p {
+  margin: 0;
+}
+.shiftRequest h1 {
+  font-size: 27px;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+.shiftRequest p,
+.shiftRequest small {
+  color: var(--sub);
+}
+.changeFlag {
+  background: var(--level-red);
+  color: var(--level-red-ink);
+  padding: 6px 14px;
+  border-radius: var(--r-lg);
+  justify-self: start;
+}
+.changeFlag.waiting {
+  background: var(--level-yellow);
+  color: var(--level-yellow-ink);
+}
+.changeFlag.complete {
+  background: var(--level-green);
+  color: var(--level-green-ink);
+}
+.changeSlot,
+.changeCode,
+.changeResult {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.changeSlot {
+  background: var(--night-card);
+  color: var(--night-ink);
+  flex-wrap: wrap;
+}
+.changeSlot small {
+  color: var(--night-ink);
+}
+.changeSlot strong,
+.changePrivate b,
+.changeResult strong,
+.changeCode code {
+  display: block;
+  font-size: 20px;
+  margin-top: 4px;
+}
+.changeSlot span {
+  color: var(--level-yellow);
+  font-size: 14px;
+}
+.changePrivate {
+  text-align: center;
+}
+.changePrivate span {
+  flex: 1;
+  font-size: 14px;
+}
+.changePrivate span + span {
+  border-left: 1px solid var(--line);
+}
+.changeActions {
+  display: grid;
+  gap: 6px;
+}
+.changeActions a {
+  justify-content: center;
+  text-decoration: none;
+}
+.shiftRequest fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.shiftRequest label {
+  min-height: 48px;
+}
+.shiftRequest input {
+  accent-color: var(--ink);
+  font-size: 16px;
+  min-width: 0;
+}
+.shiftRequest input[name='code'] {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 12px;
+  width: 66%;
+}
+.shiftRequest [role='alert']:empty {
+  display: none;
+}
+.shiftRequest [role='alert'] {
+  color: var(--level-red-ink);
+}
+.changeCode code {
+  letter-spacing: 0.08em;
+}

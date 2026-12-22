@@ -19,6 +19,8 @@ import { KEYS, readSchedule, writeDay } from '../../salus/salus-glue.js';
 import { DEFAULT_SHIFT_TIMES } from '../../salus/src/js/input.js';
 import openScoreScreen from './score-screen.js';
 import { toast } from '../../ui/funnel.js';
+import { changeCall, keyFor, scheduleChange } from '../../core/change.js';
+import { query } from '../../core/router.js';
 import { received } from '../../core/confirmed.js';
 
 /** 다른 화면이 쓰던 모양 { D: [시작, 끝] }. 처음 값은 계산 코드(input.js)와 같아요: 주 07–15, 야 21–08 */
@@ -56,6 +58,9 @@ const I = {
 };
 
 const CSS = `
+.changeSummary b {display:block;font-size:18px;margin-top:4px}
+.changeSummary + .rs-grid .rs-pill.O {color:var(--level-green-ink);background:var(--level-green)}
+.changeSummary {text-align:center;padding:10px;text-decoration:none;background:var(--level-green);color:var(--level-green-ink);font-size:14px}
 .rs { display: flex; flex-direction: column; height: calc(100dvh - 84px); min-height: 420px; font-family: var(--font); }
 .rs.editing { height: 100dvh; }
 .rs-head { display: flex; align-items: center; padding: 14px 8px 0 16px; }
@@ -130,13 +135,32 @@ function saveDay(date, value) {
 }
 
 export default function roster(root) {
-  migrateOnce();
+  const role = query().change;
+  if (role === 'worker' || role === 'standby') {
+    let dispose,active=true;
+    root.textContent='변경된 근무표를 불러오고 있어요…';
+    changeCall(role,'read').then(data=>{
+      if(!active)return;
+      const assignment=scheduleChange(role,data);
+      if(!assignment) throw Error('not final');
+      dispose=calendar(root,assignment);
+    }).catch(()=>{
+      if(active)root.innerHTML='<a class="btn" href="#shift-change">연결이 종료됐어요 · 근무 조정으로 돌아가기</a>';
+    });
+    return ()=>{active=false;dispose?.()};
+  }
+  return calendar(root);
+}
+
+function calendar(root,change){
+  if(!change)migrateOnce();
   const app = root;
   const tabbar = document.getElementById('tabbar');
   const now = new Date();
   const todayStr = toDay(now);
   const st = { y: now.getFullYear(), m: now.getMonth(), sel: todayStr, editing: false, popDate: null };
 
+  if(change) Object.assign(st,{y:Number(change.date.slice(0,4)),m:Number(change.date.slice(5,7))-1,sel:change.date});
   root.innerHTML = `<style>${CSS}</style><section class="rs" aria-label="근무표"></section>`;
   const el = root.querySelector('.rs');
 
@@ -155,8 +179,8 @@ export default function roster(root) {
   }
 
   function render() {
-    const sched = readSchedule(localStorage);
-    const assignments = received()?.assignments ?? [];
+    const sched = change ? {} : readSchedule(localStorage);
+    const assignments = change ? [change] : received()?.assignments ?? [];
     for (const s of assignments) sched[s.date] = FROM_APP[s.type];
     const selected = assignments.filter(s => s.date === st.sel);
     const cells = monthCells();
@@ -165,13 +189,14 @@ export default function roster(root) {
       <header class="rs-head">
         <button class="rs-title" data-act="month" aria-haspopup="dialog" aria-label="${st.y}년 ${st.m + 1}월, 다른 달 고르기">${st.y}년 ${st.m + 1}월 ${I.chevron}</button>
         <span class="grow"></span>
-        ${st.editing
+        ${change ? '<a href="#roster">개인 근무표</a>' : `${st.editing
           ? `<button class="icon-btn" data-act="close" aria-label="근무 입력 닫기">${I.close}</button>`
           : `<button class="icon-btn" data-act="add" aria-label="빈 날부터 근무 추가">${I.plus}</button>`}
         <button class="icon-btn" data-act="edit" aria-label="근무 입력" aria-pressed="${st.editing}">${I.pencil}</button>
-        <button class="icon-btn" data-act="score" aria-label="근무표 점수와 수면 압력 그래프">${I.chart}</button>
+        <button class="icon-btn" data-act="score" aria-label="근무표 점수와 수면 압력 그래프">${I.chart}</button>`}
       </header>
-      ${selected[0]?.type === 'OFF' ? '<span style="text-align:center">확정 · 휴무</span>' : selected.length ? `<button class="link" style="height:auto;min-height:44px" data-act="confirmed">확정 · ${selected.map(s => s.start+'–'+s.end+' 강도 '+s.grade+'/5').join(' / ')} · 점수 보기</button>` : ''}
+      ${change?`<a class="changeSummary" href="#${change.role==='worker'?'shift-change':'standby'}"><span>${change.name} · 12월 22일 가상 배정</span><b>${change.type==='OFF'?'야간 검수 → 휴무':'대기 → 야간 검수'}</b></a>`:keyFor('worker')?'<a class="changeSummary" href="#shift-change">근무 조정 진행 상황 보기 ›</a>':keyFor('standby')?'<a class="changeSummary" href="#standby">대체 근무 진행 상황 보기 ›</a>':''}
+      ${change ? (selected.length && change.type==='N'?'<span style="text-align:center">확정 · 20:00 – 익일 08:00 · 강도 4/5</span>':'') : selected[0]?.type === 'OFF' ? '<span style="text-align:center">확정 · 휴무</span>' : selected.length ? `<button class="link" style="height:auto;min-height:44px" data-act="confirmed">확정 · ${selected.map(s => s.start+'–'+s.end+' 강도 '+s.grade+'/5').join(' / ')} · 점수 보기</button>` : ''}
       <div class="rs-grid" role="grid" style="grid-template-rows: repeat(${cells.length / 7}, 1fr)">
         ${cells.map((d, i) => {
           const ds = toDay(d);
