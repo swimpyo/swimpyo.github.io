@@ -1,3 +1,4 @@
+import { proofPicker } from '../../core/proof.js';
 import { go, query } from '../../core/router.js';
 import { keyFor, changeCall, forgetChange, managerUrl } from '../../core/change.js';
 import { loadStyle } from '../../ui/funnel.js';
@@ -52,9 +53,11 @@ function sharing(root) {
   all.checked = boxes.every((b) => b.checked);
   all.indeterminate = !all.checked && boxes.some((b) => b.checked);
   const count = Object.keys(shared).length;
+  const attached=!!root.querySelector('.docPicker img[src]');
+  if(attached)summary.push('증빙 이미지 1장');
   if (!count) summary.push('컨디션 정보 없이 요청합니다.');
   root.querySelector('.sharePreview div').textContent = summary.join('\n');
-  root.querySelector('[data-step=request]').textContent = count
+  root.querySelector('[data-step=request]').textContent = count || attached
     ? '관리자에게 조정 요청'
     : '공유 없이 요청';
   return count ? { reason, shared } : { reason };
@@ -62,6 +65,7 @@ function sharing(root) {
 export default function change(root) {
   const standby = location.hash.startsWith('#standby');
   const role = standby ? 'standby' : 'worker';
+  let photo=()=>"";
   let code = query().code?.toUpperCase(),
     state,
     busy = false,
@@ -106,7 +110,7 @@ export default function change(root) {
         shift +
         (review
           ? `<fieldset><legend>요청 사유</legend>${['누적 업무 피로', '휴식 필요', '개인 사정'].map((v, i) => `<label><input type="radio" name="reason" value="${v}" ${i === 0 ? 'checked' : ''}>${v}</label>`).join('')}</fieldset>
-            ${sharingForm}`
+            <div data-doc></div>${sharingForm}`
           : '<div class="changePrivate"><span>지난 수면<b>4시간 20분</b></span><span>자가 피로도<b>8 / 10</b></span></div><small>가상 기록 · 다음 화면에서 공유할 항목을 선택할 수 있어요.</small>');
       actions = review
         ? button('request', '관리자에게 조정 요청') + button('back', '이전', 'link')
@@ -156,7 +160,10 @@ export default function change(root) {
     container.innerHTML = `<div class="changeHead"><button class="icon-btn" data-step="home" aria-label="오늘로 돌아가기">${icon('back')}</button><span>가상 근무 · ${standby ? state?.name || '대기근무자' : '김민수'}</span></div>
       ${tag}<h1>${title}</h1><p>${note}</p>${body}
       <div role="alert"></div><div class="changeActions">${actions}</div>`;
-    if (container.querySelector('.shareFields')) sharing(container);
+    if (container.querySelector('.shareFields')) {
+      photo=proofPicker(container.querySelector('[data-doc]'),()=>sharing(container));
+      sharing(container);
+    }
     const toManager = container.querySelector('a[href*="?code="]');
     if (toManager) toManager.onclick = () => sessionStorage.setItem('shift-change.link.worker', 'here');
     container.querySelector('[role=alert]').textContent = error;
@@ -193,6 +200,7 @@ export default function change(root) {
       if (e.message === 'code') code = '';
       error =
         {
+          local: '첨부 전송은 공개 시연 사이트에서 사용할 수 있어요.',
           code: '코드가 만료됐거나 이미 사용됐어요.',
           expired: '연결이 종료됐어요. 새 요청을 확인해 주세요.',
           stale: '상태가 변경됐어요. 다시 확인해 주세요.',
@@ -230,7 +238,11 @@ export default function change(root) {
       draw();
       return;
     }
-    if (op === 'request') return run(op, sharing(container));
+    if (op === 'request') {
+      const image=photo();
+      if(image===null){ container.querySelector('[role=alert]').textContent='이미지 처리 중입니다.';return; }
+      return run(op,{...sharing(container),...(image?{photo:image}:{})});
+    }
     if (op === 'join')
       return run(op, { code: container.querySelector('[name=code]').value.trim().toUpperCase() });
     run(op);

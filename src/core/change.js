@@ -1,3 +1,4 @@
+import { sendProof } from './proof.js';
 import { apikey } from './demoBridge.js';
 // 탭별 가상 배정만 다룹니다. 개인 근무표와 수면 저장소에는 접근하지 않습니다.
 const prefix = 'shift-change.v1.';
@@ -11,6 +12,12 @@ export function forgetChange(role) {
 }
 export async function changeCall(role, op, fields = {}) {
   const remote = location.hostname === 'swimpyo.github.io';
+  if (op==='request' && role==='worker' && fields.photo) {
+    if(!remote)throw Error('local');
+    const result=await sendProof({...fields,op:'shift'});
+    sessionStorage.setItem(prefix+role,result.key);
+    return result;
+  }
   const payload = { role, op, key: keyFor(role), ...fields };
   const url = remote
     ? 'https://qvhaikojlfpzzmcaucke.supabase.co/rest/v1/rpc/swimpyo_shift_change'
