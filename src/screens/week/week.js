@@ -1,3 +1,4 @@
+import {sendProof} from '../../core/proof.js';
 // 주간 탭: 최근 7일 수면 막대 + 7시간 선 + 체크 결과 점 + 맨 위 경고 한 줄. 담당: E
 // 요일을 누르면 그날 상세(근무·수면·체크)를 시트로 보여 줘요.
 // 수면 기록과 야간 근무 추정치를 나눠 보여 줘요.
@@ -7,7 +8,7 @@
 // [ ] 경고 한 줄을 눌렀을 때 "왜?" 시트
 import { loadStyle, openSheet } from '../../ui/funnel.js';
 import { go, query } from '../../core/router.js';
-import { load } from '../../core/store.js';
+import { load,update } from '../../core/store.js';
 import { recentDays } from '../../core/selectors.js';
 import { RULES, getWeekWarning, LEVEL_LABEL } from '../../core/fatigue.js';
 import { parse, fmtTime, fmtDay, shiftRange } from '../../core/time.js';
@@ -130,9 +131,23 @@ function openDay(d, state) {
     ${d.checks.length ? `<div class="dd-checks">${d.checks.map((c) => `<span class="dd-chip ${c.level}">${KIND[c.kind]} ${fmtTime(parse(c.at))} · ${LEVEL_LABEL[c.level]}</span>`).join('')}</div>` : ''}
     ${rep ? `<h3 class="dd-h">근무 종료 기록</h3><div class="dd-tiles">
       ${tile('끝난 시각', fmtTime(parse(rep.endAt)))}${tile('휴게', REST_LABEL[rep.rest] || rep.rest)}${tile('근무 후', SLEEPY_LABEL[rep.sleepinessAfter] || '-')}</div>` : ''}
-    ${reqs.length ? `<div class="dd-checks">${reqs.map((q) => `<span class="dd-chip req">정정 요청 · ${FIELD_LABEL[q.field]} ${valueLabel(q)} · ${q.status}</span>`).join('')}</div>` : ''}
+    ${reqs.length ? `<div class="dd-checks">${reqs.map((q,i) => `<span data-reply="${i}" class="dd-chip req">정정 요청 · ${FIELD_LABEL[q.field]} ${valueLabel(q)} · ${q.status}</span>`).join('')}</div>` : ''}
     ${work ? '<button class="link wk-fix" data-fix>기록 정정 요청</button>' : ''}
-    <p class="wk-note">기록은 이 기기에만 저장돼요. 의료 상담이나 진단이 아닌 일반 정보예요.</p>`);
+    <p class="wk-note">직접 전송한 요청만 관리자와 공유돼요. 의료 상담이나 진단이 아닌 일반 정보예요.</p>`);
+  reqs.forEach(async(q,i)=>{
+    if(!q.sent)return;
+    const el=document.querySelector('.sheet [data-reply="'+i+'"]');
+    const key=sessionStorage.getItem('proof.'+q.id);
+    if(!el||!key)return;
+    try{
+      const r=await sendProof({op:'status',key});
+      if(r.decision){
+        if(!['보류','승인','반려'].includes(r.decision))return;
+        update(s=>{const item=s.requests.find(a=>a.id===q.id);if(item)item.status=r.decision;});
+        el.textContent='정정 요청 · '+FIELD_LABEL[q.field]+' '+valueLabel(q)+' · '+r.decision+' · '+r.note;
+      }else if(r.pair)el.textContent+=' · 연결 코드 '+r.pair;
+    }catch(e){el.textContent+=e.message==='expired'?' · 연결 만료':' · 조회 실패';}
+  });
   const fix = document.querySelector('.sheet [data-fix]');
   if (fix) fix.onclick = () => { close(); go(`/correction?date=${d.date}`); };
 }

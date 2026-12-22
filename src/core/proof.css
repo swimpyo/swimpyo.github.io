@@ -1,0 +1,59 @@
+.docPicker,
+.docReceipt {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--navy);
+  margin: 16px 0;
+}
+.docPicker small,
+.docReceipt small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+.docPicker div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.docPicker button,
+.docReceipt button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--brand-deep);
+  font-weight: 700;
+  font-size: 14px;
+}
+.docPicker figure {
+  margin: 0;
+}
+.docPicker img {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.docPicker [hidden] {
+  display: none !important;
+}
+.docReceipt code {
+  font-size: 21px;
+  letter-spacing: 2px;
+}
+
+.docPicker button,
+.docReceipt button {
+  min-height: 44px;
+}
+.funnel > .docPicker,
+.funnel > .docPicker + p {
+  margin-inline: 20px;
+}
+.docReceipt {
+  overflow-wrap: anywhere;
+}
