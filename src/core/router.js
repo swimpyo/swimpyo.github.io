@@ -35,5 +35,11 @@ export function startRouter(routes, root, onChange) {
     onChange({ path: key, ...route });
   };
   window.addEventListener('hashchange', show);
+  const refresh = () => {
+    if (['', '#today', '#week', '#settings', '#roster'].includes(location.hash.split('?')[0])
+        && !document.querySelector('.rs.editing, .sheet-backdrop')) show();
+  };
+  window.addEventListener('confirmed-change', refresh);
+  window.addEventListener('storage', e => { if (e.key === 'swimpyo.confirmed.v1') refresh(); });
   show();
 }

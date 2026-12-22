@@ -2,6 +2,7 @@
 // 화면에서는 localStorage 를 직접 쓰지 말고 반드시 이 파일의 함수를 쓰세요.
 // 데이터 모양은 docs/data-contract.md 를 보세요.
 
+import { withDuty } from './confirmed.js';
 const KEY = 'condition-coach:v1';
 
 const empty = () => ({
@@ -15,7 +16,8 @@ const empty = () => ({
   settings: { cards: { sleep: true, light: true, caffeine: true, nap: true }, maxPushPerDay: 8, share: null },
 });
 
-export function load() {
+export const load = () => withDuty(loadPersonal());
+export function loadPersonal() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
@@ -32,7 +34,7 @@ export function save(state) {
 }
 
 export function update(fn) {
-  const state = load();
+  const state = loadPersonal();
   fn(state);
   save(state);
   return state;

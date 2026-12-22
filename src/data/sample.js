@@ -8,7 +8,7 @@
 //  - 야간 근무 뒤 휴게가 늦어지거나 빠졌고, 정정 요청 하나가 대기 중이에요.
 //  - 익명 집계 참여는 아직 정하지 않았어요 (설정에서 시연).
 //  - 내일·모레는 쉬고, 그 뒤 주간 근무로 돌아가요.
-import { load, save, resetAll } from '../core/store.js';
+import { loadPersonal, save, resetAll } from '../core/store.js';
 import { toDay, toISO, addMin } from '../core/time.js';
 
 const day = (offset) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return d; };
@@ -74,7 +74,7 @@ export function sampleData() {
 
 /** 처음 열었을 때 데이터가 없으면 샘플을 넣어요. */
 export function ensureSeed() {
-  const s = load();
+  const s = loadPersonal();
   if (s.shifts.length) return;
   Object.assign(s, sampleData());
   save(s);

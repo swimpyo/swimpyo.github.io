@@ -1,6 +1,8 @@
 import { fmtLen } from '../../core/time.js';
 import { sampleData } from '../../data/sample.js';
 import { baseline, climates, diary, forecast, mainSleep, quality, tasks } from './estimate.js';
+import { badge, dutyPanel } from './condition.js';
+import { received } from '../../core/confirmed.js';
 
 const points = s => s ? s.mean.toFixed(1) : '—';
 const label = s => s ? points(s) + '점' : '추정 불가';
@@ -22,6 +24,7 @@ export function showEstimates(root, days) {
   const sample = sampleData().sleeps;
   const seeded = days.some(d => d.sleeps.some(s => sample.some(x => s.start === x.start && s.end === x.end)));
   root.innerHTML = `
+    <div class="wk-confirmed"></div>
     <section class="wk-panel">
       <h2>수면의 질 <small>추정 · 100점 만점</small></h2>
       <div class="wk-reading" aria-live="polite"></div>
@@ -42,6 +45,7 @@ export function showEstimates(root, days) {
       <h2>야간 근무 예측 <small>쉼표 비즈 · 가상 근무</small></h2>
       <div class="wk-choices">${picker('task', '담당 업무', tasks, 1)}${picker('weather', '날씨 예시', climates, 0)}</div>
       <div class="wk-pair" aria-live="polite"></div>
+      <div class="wk-character"></div>
       <p class="wk-help">새벽 4시부터 맡는 업무예요. 종료 시각을 눌러 비교해 보세요.</p>
       <div class="wk-compare" role="group" aria-label="종료 시각별 근무 강도와 내 예상 피로">${[1, 2, 3, 4].map(h =>
         `<button data-hours="${h}"><strong>0${4+h}시</strong><span><i></i><i></i></span><b></b><b></b></button>`).join('')}</div>
@@ -57,6 +61,8 @@ export function showEstimates(root, days) {
     </section>
     <p class="wk-help">개인 기록은 이 기기에서만 계산해요. 의료 진단이나 근무 적합성 판단에 쓸 수 없어요.</p>`;
 
+  const linked = received();
+  dutyPanel(root.querySelector('.wk-confirmed'), days);
   const field = key => root.querySelector('[name="' + key + '"]');
   const number = key => Number(field(key).value);
   function draw() {
@@ -84,6 +90,8 @@ export function showEstimates(root, days) {
 
     const predictions = [1, 2, 3, 4].map(h => forecast(entries[index], number('task'), number('weather'), h));
     const { load, fatigue, group } = predictions[hours - 1];
+    if (!linked) root.querySelector('.wk-character').innerHTML = badge(fatigue?.mean) +
+      '<p class="wk-help">가상 근무 기준 · 컨디션은 100에서 피로를 뺀 값이에요. 피로 40점부터 주의, 60점부터 휴식 권장으로 표시해요. 설정에서 확정표를 불러올 수 있어요.</p>';
     root.querySelector('.wk-pair').innerHTML = `
       <span>근무 강도<b>${points(load)}<small>점</small></b></span>
       <span>내 예상 피로<b>${points(fatigue)}<small>점</small></b></span>`;

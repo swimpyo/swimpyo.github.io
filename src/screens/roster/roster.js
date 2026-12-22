@@ -19,6 +19,7 @@ import { KEYS, readSchedule, writeDay } from '../../salus/salus-glue.js';
 import { DEFAULT_SHIFT_TIMES } from '../../salus/src/js/input.js';
 import openScoreScreen from './score-screen.js';
 import { toast } from '../../ui/funnel.js';
+import { received } from '../../core/confirmed.js';
 
 /** 다른 화면이 쓰던 모양 { D: [시작, 끝] }. 처음 값은 계산 코드(input.js)와 같아요: 주 07–15, 야 21–08 */
 export const SHIFT_TIMES = {
@@ -155,6 +156,9 @@ export default function roster(root) {
 
   function render() {
     const sched = readSchedule(localStorage);
+    const assignments = received()?.assignments ?? [];
+    for (const s of assignments) sched[s.date] = FROM_APP[s.type];
+    const selected = assignments.filter(s => s.date === st.sel);
     const cells = monthCells();
     el.classList.toggle('editing', st.editing);
     el.innerHTML = `
@@ -167,6 +171,7 @@ export default function roster(root) {
         <button class="icon-btn" data-act="edit" aria-label="근무 입력" aria-pressed="${st.editing}">${I.pencil}</button>
         <button class="icon-btn" data-act="score" aria-label="근무표 점수와 수면 압력 그래프">${I.chart}</button>
       </header>
+      ${selected[0]?.type === 'OFF' ? '<span style="text-align:center">확정 · 휴무</span>' : selected.length ? `<button class="link" style="height:auto;min-height:44px" data-act="confirmed">확정 · ${selected.map(s => s.start+'–'+s.end+' 강도 '+s.grade+'/5').join(' / ')} · 점수 보기</button>` : ''}
       <div class="rs-grid" role="grid" style="grid-template-rows: repeat(${cells.length / 7}, 1fr)">
         ${cells.map((d, i) => {
           const ds = toDay(d);
@@ -200,6 +205,7 @@ export default function roster(root) {
   function select(dateStr) { st.sel = dateStr; show(dateStr); render(); }
 
   function put(value) {
+    if (received()?.assignments.some(s => s.date === st.sel)) return toast('관리자가 확정한 날이에요');
     saveDay(st.sel, value);                            // 있던 근무는 덮어써요 (명세 5)
     st.popDate = st.sel;
     st.sel = addDays(st.sel, 1);                       // 마지막 날 다음은 다음 달 1일 (명세 3)
@@ -210,6 +216,7 @@ export default function roster(root) {
   // 백스페이스처럼: 한 칸 왼쪽(전날)으로 옮기고 그날 근무를 지워요.
   function erase() {
     st.sel = addDays(st.sel, -1);
+    if (received()?.assignments.some(s => s.date === st.sel)) { select(st.sel); toast('관리자가 확정한 날이에요'); return; }
     saveDay(st.sel, null);
     show(st.sel);
     render();
@@ -217,6 +224,7 @@ export default function roster(root) {
 
   function firstEmptyFrom(dateStr) {
     const sched = readSchedule(localStorage);
+    for (const s of received()?.assignments ?? []) sched[s.date] = FROM_APP[s.type];
     let d = dateStr;
     for (let i = 0; i < 400 && sched[d]; i += 1) d = addDays(d, 1);
     return d;
@@ -276,6 +284,7 @@ export default function roster(root) {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     switch (b.dataset.act) {
+      case 'confirmed': location.hash = '#week?duty=' + st.sel; break;
       case 'edit': st.editing = true; render(); break;
       case 'add': st.editing = true; select(firstEmptyFrom(st.sel)); break;
       case 'close': st.editing = false; render(); break;   // 저장은 누를 때마다 이미 끝났어요
