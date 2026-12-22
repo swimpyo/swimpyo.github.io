@@ -23,7 +23,7 @@ import { changeCall, keyFor, scheduleChange } from '../../core/change.js';
 import { query } from '../../core/router.js';
 import { received } from '../../core/confirmed.js';
 
-/** 다른 화면이 쓰던 모양 { D: [시작, 끝] }. 처음 값은 계산 코드(input.js)와 같아요: 주 07–15, 야 21–08 */
+/** 다른 화면이 쓰던 모양 { D: [시작, 끝] }. 처음 값은 계산 코드(input.js)와 같아요: 주 07–18, 야 19–06 */
 export const SHIFT_TIMES = {
   D: [DEFAULT_SHIFT_TIMES.D.start, DEFAULT_SHIFT_TIMES.D.end],
   N: [DEFAULT_SHIFT_TIMES.N.start, DEFAULT_SHIFT_TIMES.N.end],
@@ -184,6 +184,7 @@ function calendar(root,change){
     for (const s of assignments) sched[s.date] = FROM_APP[s.type];
     const selected = assignments.filter(s => s.date === st.sel);
     const cells = monthCells();
+    const { D, N } = getShiftTimes();
     el.classList.toggle('editing', st.editing);
     el.innerHTML = `
       <header class="rs-head">
@@ -195,8 +196,9 @@ function calendar(root,change){
         <button class="icon-btn" data-act="edit" aria-label="근무 입력" aria-pressed="${st.editing}">${I.pencil}</button>
         <button class="icon-btn" data-act="score" aria-label="근무표 점수와 수면 압력 그래프">${I.chart}</button>`}
       </header>
+      ${change || st.editing || assignments.length ? '' : `<small style="text-align:center;color:var(--sub);padding:5px 0">3조 2교대 · 주간 ${D.start}–${D.end} · 야간 ${N.start}–익일 ${N.end}</small>`}
       ${change?`<a class="changeSummary" href="#${change.role==='worker'?'shift-change':'standby'}"><span>${change.name} · 12월 22일 가상 배정</span><b>${change.type==='OFF'?'야간 검수 → 휴무':'대기 → 야간 검수'}</b></a>`:keyFor('worker')?'<a class="changeSummary" href="#shift-change">근무 조정 진행 상황 보기 ›</a>':keyFor('standby')?'<a class="changeSummary" href="#standby">대체 근무 진행 상황 보기 ›</a>':''}
-      ${change ? (selected.length && change.type==='N'?'<span style="text-align:center">확정 · 20:00 – 익일 08:00 · 강도 4/5</span>':'') : selected[0]?.type === 'OFF' ? '<span style="text-align:center">확정 · 휴무</span>' : selected.length ? `<button class="link" style="height:auto;min-height:44px" data-act="confirmed">확정 · ${selected.map(s => s.start+'–'+s.end+' 강도 '+s.grade+'/5').join(' / ')} · 점수 보기</button>` : ''}
+      ${change ? (selected.length && change.type==='N'?'<span style="text-align:center">확정 · 19:00 – 익일 06:00 · 강도 4/5</span>':'') : selected[0]?.type === 'OFF' ? '<span style="text-align:center">확정 · 휴무</span>' : selected.length ? `<button class="link" style="height:auto;min-height:44px" data-act="confirmed">확정 · ${selected.map(s => s.start+'–'+s.end+' 강도 '+s.grade+'/5').join(' / ')} · 점수 보기</button>` : ''}
       <div class="rs-grid" role="grid" style="grid-template-rows: repeat(${cells.length / 7}, 1fr)">
         ${cells.map((d, i) => {
           const ds = toDay(d);

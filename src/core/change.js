@@ -39,15 +39,15 @@ export async function changeCall(role, op, fields = {}) {
 }
 export function scheduleChange(role, data) {
   if (data.stage !== 'final') return;
-  const { date, start, end, grade } = data.slot;
+  const { date, grade } = data.slot;
   const off = role === 'worker';
   return {
     name: off ? '김민수' : data.name,
     role,
     date,
     type: off ? 'OFF' : 'N',
-    start: off ? '00:00' : start,
-    end: off ? '00:00' : end,
+    start: off ? '00:00' : '19:00',
+    end: off ? '00:00' : '06:00',
     grade: off ? 0 : grade,
   };
 }
