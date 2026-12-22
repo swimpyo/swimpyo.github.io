@@ -1,21 +1,27 @@
 // 발표 도구: 시연 시작, 샘플 데이터 다시 넣기, 처음 상태로 초기화, 관리자 연동. 담당: C
 // 오늘 탭 오른쪽 위, 톱니바퀴 옆 아이콘으로 들어와요.
-import { go } from '../../core/router.js';
+import { go, query } from '../../core/router.js';
 import { icon } from '../../ui/icons.js';
 import { loadStyle, toast } from '../../ui/funnel.js';
 import { reseed, factoryReset } from '../../data/sample.js';
 import { seedLightDemo } from '../../salus/demo.js';
 import { resetConsentPrompt } from './consent.js';
+import { showMinsu } from '../week/minsu-view.js';
 
 loadStyle(new URL('./settings.css', import.meta.url));
 
 export default function tools(root) {
+  if (query().demo === 'minsu') return showMinsu(root, () => go('/tools'));
   root.innerHTML = `<section class="set">
     <div class="set-head">
       <button class="icon-btn" data-back aria-label="오늘 탭으로">${icon('back')}</button>
       <h1>발표 도구</h1></div>
-    <button class="btn" data-change>컨디션 나쁨 · 근무 조정 시연</button>
-    <button class="btn light" data-demo>시연 시작 · 잠금화면 푸시</button>
+    <button class="btn" data-demo>시연 시작 · 잠금화면 푸시</button>
+    <button class="set-row ms-start" data-minsu>
+      ${icon('moon', 24)}
+      <span><b>김민수 시연 시작</b><small>피로 점검 → 업무 조정 → 수면 계획</small></span>${icon('right', 20)}
+    </button>
+    <button class="btn light" data-change>컨디션 나쁨 · 근무 조정 시연</button>
     <button class="btn light" data-reset>샘플 데이터 다시 넣기</button>
     <button class="btn light" data-wipe>처음 상태로 초기화</button>
     <button class="link" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
@@ -26,6 +32,7 @@ export default function tools(root) {
     </button></section>`;
   const on = (sel, fn) => { root.querySelector(sel).onclick = fn; };
   on('[data-back]', () => go('/today'));
+  on('[data-minsu]', () => go('/tools?demo=minsu'));
   on('[data-change]', () => go('/shift-change'));
   on('[data-demo]', () => go('/demo'));
   on('[data-biz]', () => go('/biz-test'));

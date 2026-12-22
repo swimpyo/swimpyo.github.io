@@ -1,4 +1,4 @@
-// 설정에서만 여는 역할별 연습. 한 번의 실행에 필요한 값은 이 함수 안에서만 유지해요.
+// 발표 도구에서만 여는 역할별 연습. 한 번의 실행에 필요한 값은 이 함수 안에서만 유지해요.
 import { fmtLen, fmtTime, parse } from '../../core/time.js';
 import { RULES } from '../../core/fatigue.js';
 import { renderQuestion, loadStyle, openSheet } from '../../ui/funnel.js';
@@ -84,7 +84,7 @@ export function showMinsu(root, exit) {
         options, onPick, onBack: () => step > 1 ? draw(step - 1) : exit(), onClose: exit,
       });
       panel.querySelector('.step').textContent = `김민수 시연 · ${step} / 9`;
-      panel.querySelector('[data-act=close]').setAttribute('aria-label', '시연 끝내고 설정으로');
+      panel.querySelector('[data-act=close]').setAttribute('aria-label', '시연 끝내기');
       panel.querySelector('.q').insertAdjacentHTML('beforebegin', `
         <div class="ms-role">${icon(role === manager ? 'badge' : 'moon', 19)}
           <b>${role}</b><span>${stamp}</span></div>`);
@@ -209,7 +209,7 @@ export function showMinsu(root, exit) {
             ${row('수면 계획', range)}
           </div>${note('점수는 가상 조건으로 추정했어요. 실제 피로 변화나 수면 결과는 아직 알 수 없어요.')}
           <button class="ms-review" data-review>${icon('badge', 19)} 관리자가 확인한 처리 기록 ${icon('right', 18)}</button>`,
-          action: '시연 끝내고 설정으로', finish: exit, more: '처음부터 다시 시연하기', onMore: restart,
+          action: '시연 끝내기', finish: exit, more: '처음부터 다시 시연하기', onMore: restart,
         });
         panel.querySelector('[data-review]').onclick = review;
         break;

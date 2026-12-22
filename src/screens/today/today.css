@@ -2,10 +2,6 @@
 .today { flex: 1; display: flex; flex-direction: column; transition: background .3s; }
 .today.dark { background: var(--surface-2); }
 .today-brand { padding: 16px 12px 0 20px; display: flex; align-items: center; justify-content: space-between; }
-.today-biz { display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin-left: auto; min-height: 44px;
-  padding: 0 12px; border: 1px solid var(--brand-deep); border-radius: var(--r-sm); font-size: 14px; background: var(--shift-d); color: var(--ink); }
-.today-biz:active { background: var(--surface); }
-@media (max-width: 345px) { .today-biz { font-size: 13px; padding: 0 7px; } }
 .today-tools { display: flex; }
 .today-head { padding: 14px 24px 0; }
 .today-head p { margin: 0; font-size: 13px; color: var(--sub); letter-spacing: .04em; }

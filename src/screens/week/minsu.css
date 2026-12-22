@@ -1,4 +1,4 @@
-/* 설정에서 시작하는 김민수 시연. 관리자 장면에서도 같은 문항 틀을 사용해요. */
+/* 발표 도구에서 시작하는 김민수 시연. 관리자 장면에서도 같은 문항 틀을 사용해요. */
 .set .ms-start { background: var(--night-card); color: var(--night-ink); min-height: 78px; }
 .set .ms-start small { color: var(--night-ink); line-height: 1.5; word-break: keep-all; }
 .set .ms-start > svg:first-child { color: var(--brand); }
