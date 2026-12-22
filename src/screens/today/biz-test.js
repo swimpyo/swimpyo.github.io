@@ -95,7 +95,8 @@ export default function bizTest(root) {
         renderQuestion(panel, {
           step, total: 5, title, sub, body: shift + pairing + note,
           primary: { label, onClick },
-          secondary: data || error ? { label: '새로고침', onClick: () => bridge.refresh() } : undefined,
+          secondary: data || error ? { label: '새로고침', onClick: () => bridge.refresh() }
+            : { label: '컨디션 공유 · 근무 조정 요청', onClick: () => go('/shift-change') },
           onBack: today, onClose: data ? exit : today,
         });
         panel.querySelector('.step').textContent = `관리자 연동 테스트 · ${step}/5`;
