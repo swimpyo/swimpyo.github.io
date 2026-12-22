@@ -20,10 +20,11 @@ export function lastShift(state, now = new Date()) {
   return state.shifts.filter(WORK).filter((s) => shiftRange(s).end <= now).pop() || null;
 }
 
-/** 직전 근무가 끝난 뒤 지금까지 잔 시간 (시간 단위, 소수 한 자리) */
+/** 직전 근무가 끝난 뒤 지금까지 잔 시간 (시간 단위, 소수 한 자리). 쉬는 날이 끼면 최근 24시간만 봐요 */
 export function sleepSinceLastShift(state, now = new Date()) {
   const last = lastShift(state, now);
-  const from = last ? shiftRange(last).end : new Date(now.getTime() - 24 * 3600000);
+  const dayAgo = new Date(now.getTime() - 24 * 3600000);
+  const from = last && shiftRange(last).end > dayAgo ? shiftRange(last).end : dayAgo;
   const total = state.sleeps
     .map((s) => ({ a: parse(s.start), b: parse(s.end) }))
     .filter(({ a, b }) => b > from && a < now)

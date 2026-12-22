@@ -1,12 +1,16 @@
 // 근무표 점수 화면 (handoff.md §1). 근무표 탭 → 위쪽 그래프 아이콘으로 열어요. 담당: D
 // [근무표 점수 화면 정리] 명세 (2026-12-21): 3초 안에 "이번 달 근무가 얼마나 무리인지, 언제 조심해야 하는지"가 보이게.
-// 순서: 결론 줄 → 근무별 신호등 → 점수 4항목 → 주간 그래프 → 피로 경고(접힘) → 안내 문구.
+// 순서 (2026-12-22 시안 A): 이번 주 잔 시간 → 요일별 수면과 피로 → 다음 근무 전 수면 (week-sleep.js)
+//   → "자세히"를 누르면 결론 줄 → 근무별 신호등 → 점수 4항목 → 주간 그래프 → 피로 경고(접힘).
 // 계산은 새로 만들지 않고 src/salus/ (sleep-algorithm 그대로) 를 salus-glue.js 로 불러요. 결과는 열 때마다 다시 계산해요.
 // ③ 목표와 전략 패널은 handoff.md §7·§8-2 에서 "MVP에 넣을지 미정" 이라 넣지 않았어요.
 import { loadRaw, weeksOfMonth, planWeek, emptyDaysOfMonth, scoreOf } from '../../salus/salus-glue.js';
 import { CRITERIA, CRITERION_LABEL, SCORE_RULES, summarizeEvents } from '../../salus/src/js/score.js';
 import { levelOf, WIN } from '../../salus/src/js/model.js';
 import { DAY, toMin, fmtDate, fmtHM } from '../../salus/src/js/time.js';
+import { withAppSleeps, weekDays, nextSleep, weekView, WEEK_CSS } from './week-sleep.js';
+import { askPermission, scheduleInApp } from '../../core/notify.js';
+import { toast } from '../../ui/funnel.js';
 import { PRESSURE_SIGNAL, SIGNAL_COLOR, RED_TEXT, EMPTY_TEXT, signalOf, gradeOf, gradeText } from './signal.js';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -16,6 +20,9 @@ const C = {
   pressure: 'var(--ink)', rhythm: 'var(--sub)', warn: 'var(--signal-red)', grid: 'var(--line)', sub: 'var(--sub)',
 };
 const NOTE = '근무표 점수는 의료적 판단이 아니며, 건강 진단이나 위험도를 나타내지 않습니다. 피로도는 근무표와 추천 수면(기록이 있으면 실제 수면)으로 계산한 모델 예상값입니다.';
+
+const HEALTH_NOTE = '공개된 수면 건강 자료를 바탕으로 한 일반 정보이며, 의료 상담이나 진단을 대신하지 않습니다.';
+let cancelAlarm = null; // 화면을 닫아도 앱이 열려 있으면 알림은 남아요
 
 const svgIcon = (d, size = 22) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -30,9 +37,18 @@ const I = {
 const CSS = `
 .sc { position: fixed; inset: 0; z-index: 20; background: var(--bg); color: var(--ink); font-family: var(--font); display: flex; flex-direction: column; }
 .sc-top { display: flex; align-items: center; gap: 4px; padding: 10px 8px 4px; max-width: 980px; width: 100%; margin: 0 auto; }
-.sc-top b { font-size: 16px; }
+.sc-top b { font-size: 21px; }
+.sc-top { flex-wrap: wrap; justify-content: space-between; }
+.sc-top > div { display: flex; align-items: center; gap: 4px; font-size: 15px; }
+.sc-top .icon-btn[disabled] { opacity: .3; }
+.sc-more { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(191,174,140,.45); }
+.sc-more > summary { list-style: none; cursor: pointer; min-height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.sc-more > summary::-webkit-details-marker { display: none; }
+.sc-more > summary::after { content: '자세히'; font-size: 13px; color: var(--brand-deep); }
+.sc-more[open] > summary::after { content: '접기'; }
+.sc-more > .in { padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 22px; }
 .sc-scroll { flex: 1; overflow-y: auto; }
-.sc-body { max-width: 980px; margin: 0 auto; padding: 4px 20px 32px; display: flex; flex-direction: column; gap: 22px; }
+.sc-body { max-width: 980px; margin: 0 auto; padding: 4px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
 .sc-sec { display: flex; flex-direction: column; gap: 10px; }
 .sc-sec h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .sc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -192,6 +208,7 @@ function weekSVG(plan, schedule, cutoff, showRhythm) {
 
 export default function openScoreScreen({ year, month, onClose }) {
   const loaded = loadRaw(localStorage);
+  if (loaded) loaded.raw = withAppSleeps(loaded.raw);
   const weeks = weeksOfMonth(year, month);
   const now = (() => { const d = new Date(); const p2 = (n) => String(n).padStart(2, '0');
     return toMin(`${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, `${p2(d.getHours())}:${p2(d.getMinutes())}`); })();
@@ -209,8 +226,8 @@ export default function openScoreScreen({ year, month, onClose }) {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', `${month}월 근무표 점수`);
-  el.innerHTML = `<style>${CSS}</style>
-    <div class="sc-top"><button class="icon-btn" data-act="close" aria-label="근무표로 돌아가기">${I.close}</button><b>근무표 점수</b></div>
+  el.innerHTML = `<style>${CSS}${WEEK_CSS}</style>
+    <div class="sc-top"><div><button class="icon-btn" data-act="close" aria-label="근무표로 돌아가기">${I.close}</button><b>근무표 점수</b></div><div class="sc-nav"></div></div>
     <div class="sc-scroll"><div class="sc-body"></div></div>`;
   document.body.appendChild(el);
   const body = el.querySelector('.sc-body');
@@ -222,6 +239,7 @@ export default function openScoreScreen({ year, month, onClose }) {
     if (!plans.has(ws)) plans.set(ws, planWeek(loaded.raw, ws));
     return plans.get(ws);
   };
+  const basePlan = (ws) => planWeek({ ...loaded.raw, sleepRecords: [], skippedSleeps: [] }, ws); // 추천 수면만
   let month$ = null; // 이 달 근무·피로 경고 요약
   function computeMonth() {
     const all = weeks.map(planOf);
@@ -229,11 +247,12 @@ export default function openScoreScreen({ year, month, onClose }) {
     const pressureAt = new Map();
     for (const pl of all) if (pl.graph.hasSleep) for (const q of pl.graph.points) if (q.t <= cutoff) pressureAt.set(q.t, q.pressure);
     // 근무별 신호등: 근무 중 압력 평균 (0.4 / 0.6)
-    const shifts = all[0].shifts.filter((s) => s.date.startsWith(prefix)).map((s) => {
+    const allShifts = all[0].shifts.map((s) => {
       const vals = [];
       for (let t = Math.ceil(s.calcStart / 10) * 10; t < s.calcEnd; t += 10) if (pressureAt.has(t)) vals.push(pressureAt.get(t));
       return { ...s, avg: vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : null };
     });
+    const shifts = allShifts.filter((s) => s.date.startsWith(prefix));
     const next = shifts.find((s) => s.calcEnd > now);
     // 피로 경고: 주마다 나뉜 띠를 이어 붙이고 이 달 것만
     const ws = all.flatMap((pl) => pl.warnings).sort((a, b) => a.start - b.start);
@@ -244,7 +263,7 @@ export default function openScoreScreen({ year, month, onClose }) {
     }
     const commuteOut = all[0].input.personal.commuteOutMin;
     const warnings = merged.filter((w) => fmtDate(w.start).startsWith(prefix)).map((w) => ({ ...w, where: whereOf(w, all[0].shifts, commuteOut) }));
-    month$ = { cutoff, shifts, next, warnings };
+    month$ = { cutoff, shifts, next, warnings, allShifts, sleepNext: nextSleep(all, allShifts, merged, now, commuteOut) };
   }
 
   /** 경고가 근무의 어디쯤인지 */
@@ -277,14 +296,54 @@ export default function openScoreScreen({ year, month, onClose }) {
       return;
     }
     if (!month$ && !calcError) { try { computeMonth(); } catch (err) { calcError = err; } }
-    body.innerHTML = `
+    body.innerHTML = `<div class="ws"></div>
+      <details class="sc-more"><summary>${scoreLine()}</summary><div class="in">
       ${conclusion()}
       <section class="sc-sec" aria-label="근무별 피로도">${shiftLights()}</section>
       <section class="sc-sec" aria-label="감점 4항목">${scoreBars()}</section>
       <section class="sc-sec sc-graph-sec" aria-label="주간 피로도 그래프"></section>
       ${warnList()}
-      <p class="sc-note">${NOTE}</p>`;
+      <p class="sc-note">${NOTE}</p></div></details>
+      <p class="sc-note">${HEALTH_NOTE}</p>`;
+    renderWeek();
     renderGraph();
+  }
+
+  // 0. 이번 주 잔 시간 · 요일별 수면과 피로 · 다음 근무 전 수면
+  function weekRange() {
+    const ws = weeks[st.week]; const we = fmtDate(toMin(ws) + 6 * DAY);
+    const label = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
+    return ws.slice(5, 7) === we.slice(5, 7) ? `${label(ws)} ~ ${Number(we.slice(8))}일` : `${label(ws)} ~ ${label(we)}`;
+  }
+
+  function renderWeek() {
+    el.querySelector('.sc-nav').innerHTML = `
+      <button class="icon-btn" data-wk="-1" aria-label="이전 주" ${st.week === 0 ? 'disabled' : ''}>${I.left}</button>
+      <span aria-live="polite">${weekRange()}</span>
+      <button class="icon-btn" data-wk="1" aria-label="다음 주" ${st.week === weeks.length - 1 ? 'disabled' : ''}>${I.right}</button>`;
+    const box = body.querySelector('.ws');
+    if (calcError) { box.innerHTML = `<p class="sc-msg">계산할 수 없어요: ${calcError.message}</p>`; return; }
+    const ws = weeks[st.week];
+    box.innerHTML = weekView({ days: weekDays(planOf(ws), basePlan(ws), ws, now), shifts: month$.allShifts,
+      schedule: loaded.schedule, next: month$.sleepNext, now });
+  }
+
+  function scoreLine() {
+    const empty = emptyDaysOfMonth(loaded.schedule, year, month).length;
+    if (empty) return `${month}월 근무표 · 빈 날 ${empty}일`;
+    const { total } = scoreOf(loaded, year, month);
+    return `${month}월 근무표 점수 ${total}점 · ${gradeOf(total).label}`;
+  }
+
+  async function notifySleep() {
+    const at = month$.sleepNext.sleep.start;
+    const wait = (at - now) * 60000;
+    if (wait >= DAY * 60000) { toast('아직 알림을 켤 수 없어요', '하루 안에 있는 수면만 알려 드려요'); return; }
+    if (await askPermission() !== 'granted') { toast('알림을 켜지 못했어요', '브라우저 설정에서 알림을 허용해 주세요'); return; }
+    if (cancelAlarm) cancelAlarm();
+    const d = fmtDate(at).split('-').map(Number); const [h, m] = fmtHM(at).split(':').map(Number);
+    cancelAlarm = scheduleInApp([{ at: new Date(d[0], d[1] - 1, d[2], h, m), title: '주무실 시간이에요', type: 'sleep' }]);
+    toast('알림을 켰어요', `앱이 열려 있으면 ${fmtHM(at)}에 알려 드려요`);
   }
 
   // 1. 결론 줄
@@ -363,12 +422,7 @@ export default function openScoreScreen({ year, month, onClose }) {
     if (calcError) { sec.innerHTML = `${head}<p class="sc-msg">계산할 수 없어요: ${calcError.message}</p>`; return; }
     const ws = weeks[st.week];
     const we = fmtDate(toMin(ws) + 6 * DAY);
-    const label = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
-    const range = ws.slice(5, 7) === we.slice(5, 7) ? `${label(ws)} ~ ${Number(we.slice(8))}일` : `${label(ws)} ~ ${label(we)}`;
-    const nav = `<div class="sc-row"><div class="sc-wk">
-      <button class="icon-btn" data-wk="-1" aria-label="이전 주" ${st.week === 0 ? 'disabled' : ''}>${I.left}</button>
-      <span aria-live="polite">${range}</span>
-      <button class="icon-btn" data-wk="1" aria-label="다음 주" ${st.week === weeks.length - 1 ? 'disabled' : ''}>${I.right}</button></div>
+    const nav = `<div class="sc-row"><span>${weekRange()}</span>
       <button class="sc-toggle" data-act="rhythm" aria-pressed="${st.rhythm}">일주기 리듬 보기</button></div>`;
     const legend = `<div class="sc-legend">
       <span><i style="background:${C.work};outline:1px solid ${C.workLine}"></i>근무</span>
@@ -490,10 +544,11 @@ export default function openScoreScreen({ year, month, onClose }) {
       if (tip && !e.target.closest('.sc-tip')) tip.hidden = true;
       return;
     }
-    if (b.dataset.wk) { st.week = Math.max(0, Math.min(weeks.length - 1, st.week + Number(b.dataset.wk))); renderGraph(); return; }
+    if (b.dataset.wk) { st.week = Math.max(0, Math.min(weeks.length - 1, st.week + Number(b.dataset.wk))); renderWeek(); renderGraph(); return; }
     switch (b.dataset.act) {
       case 'close': close(); break;
       case 'info': openInfo(); break;
+      case 'notify': notifySleep(); break;
       case 'force': st.forceGraph = true; renderGraph(); break;
       case 'rhythm': st.rhythm = !st.rhythm; renderGraph(); break;
       default:

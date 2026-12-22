@@ -24,7 +24,8 @@ const TOTAL = 4;
 export default function shiftend(root) {
   const state = load();
   const close = () => go(homePath());
-  const shift = lastStarted(state);
+  // 시연(?date=YYYY-MM-DD)에서는 푸시에 나온 근무를 물어요. 평소에는 가장 최근에 시작한 근무예요
+  const shift = state.shifts.find((s) => s.type !== 'OFF' && s.date === query().date) || lastStarted(state);
   if (!shift) {
     renderResult(root, { level: 'green', label: '근무 없음', title: '끝난 근무가 없어요', sub: '근무표에 근무를 넣어 주세요',
       primary: { label: '근무표로 가기', onClick: () => go('/roster') } });

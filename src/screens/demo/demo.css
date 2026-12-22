@@ -62,5 +62,26 @@
 .care-why summary::-webkit-details-marker { display: none; }
 .care-why p { margin: 6px 0 2px; }
 .care-why small { opacity: .7; }
-/* 장면이 5개라 좁은 화면에선 지금 장면만 이름을 보이고 나머지는 번호만 */
+/* 장면이 6개라 좁은 화면에선 지금 장면만 이름을 보이고 나머지는 번호만 */
 .demo-bar button:not([aria-current="step"]):not([data-exit]) span { display: none; }
+
+/* 기상 알림 (1번 장면): 입력칸 + 수면 그래프 애니메이션 */
+.wake-clock { margin: 6px 0 0; font-size: 56px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wake-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: cardUp .35s ease-out both; }
+.wake-form label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; color: var(--sub); text-align: left; }
+.wake-form input { width: 100%; min-width: 0; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 18px; }
+.wake-err { margin: 0; min-height: 20px; font-size: 14px; color: var(--level-red-ink); }
+.wake-graph { position: relative; height: 190px; margin-top: 26px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid var(--line); }
+.wake-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--sub); }
+.wake-goal em { position: absolute; left: 0; bottom: 2px; font-style: normal; font-size: 11px; color: var(--sub); background: var(--surface); padding: 0 3px; }
+.wake-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.wake-col i { width: 20px; border-radius: 5px 5px 0 0; background: var(--line); }
+.wake-col.new i { background: var(--ink); transform-origin: bottom; animation: wakeGrow 1.1s .35s cubic-bezier(.2,.8,.3,1) both; }
+.wake-col b { position: absolute; z-index: 1; margin-bottom: 4px; font-size: 14px; white-space: nowrap; background: var(--surface); animation: fadeIn .4s 1.3s both; }
+.wake-days { display: flex; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--sub); }
+.wake-days span { flex: 1; white-space: nowrap; }
+.care .wake-done { margin: 22px 0 8px; font-size: 21px; display: flex; align-items: center; justify-content: center; gap: 8px; animation: cardUp .45s 1.4s ease-out both; }
+.wake-done span { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--level-green); color: var(--level-green-ink); }
+@keyframes wakeGrow { from { transform: scaleY(0); } }
+@media (max-width: 360px) { .wake-form { grid-template-columns: 1fr; } }
