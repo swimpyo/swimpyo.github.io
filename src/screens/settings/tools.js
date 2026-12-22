@@ -27,15 +27,14 @@ export default function tools(root) {
     <button class="link" data-demo-light>햇빛 확인 시연 근무표 넣기</button>
 
     <h2>관리자 연동</h2>
-    <button class="set-row" data-biz>
-      <span><b>관리자 연동 테스트</b></span>${icon('right', 20)}
-    </button></section>`;
+    <a class="set-row" href="${location.port === '8292' ? 'http://127.0.0.1:8291/#worker-test' : 'https://ionholic.github.io/team7-hackathon/#worker-test'}">
+      <span><b>관리자 연동 테스트</b><small>관리자 화면에서 연동 테스트 열기</small></span>${icon('right', 20)}
+    </a></section>`;
   const on = (sel, fn) => { root.querySelector(sel).onclick = fn; };
   on('[data-back]', () => go('/today'));
   on('[data-minsu]', () => go('/tools?demo=minsu'));
   on('[data-change]', () => go('/shift-change'));
   on('[data-demo]', () => go('/demo'));
-  on('[data-biz]', () => go('/biz-test'));
   on('[data-reset]', () => { resetConsentPrompt(); reseed(); toast('샘플 데이터를 다시 넣었어요'); go('/today'); });
   on('[data-wipe]', () => {
     if (!window.confirm('저장한 기록과 설정을 모두 지울까요?')) return;
