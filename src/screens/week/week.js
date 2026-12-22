@@ -1,6 +1,6 @@
 // 주간 탭: 최근 7일 수면 막대 + 7시간 선 + 체크 결과 점 + 맨 위 경고 한 줄. 담당: E
 // 요일을 누르면 그날 상세(근무·수면·체크)를 시트로 보여 줘요.
-// 숫자와 근거는 시트 안에만. 화면에는 막대와 경고 한 줄만 둬요.
+// 수면 기록과 야간 근무 추정치를 나눠 보여 줘요.
 //
 // TODO (완료 기준은 README.md)
 // [ ] 지난주·다음 주로 넘겨 보기
@@ -12,6 +12,7 @@ import { recentDays } from '../../core/selectors.js';
 import { RULES, getWeekWarning, LEVEL_LABEL } from '../../core/fatigue.js';
 import { parse, fmtTime, fmtDay, shiftRange } from '../../core/time.js';
 import { REST, SLEEPINESS_5, INTENSITY_5 } from '../../data/scales.js';
+import { showEstimates } from './insights.js';
 
 loadStyle(new URL('./week.css', import.meta.url));
 
@@ -35,6 +36,12 @@ export default function week(root) {
         <h1>최근 7일</h1>
         <span>${first.getMonth() + 1}월 ${first.getDate()}일 – ${last.getMonth() + 1}월 ${last.getDate()}일</span>
       </header>
+      <div class="wk-switch" role="group" aria-label="주간 보기">
+        <button data-mode="records">수면 기록</button>
+        <button data-mode="scores">점수와 예측</button>
+      </div>
+      <div class="wk-estimates" hidden></div>
+      <div class="wk-records">
       <p class="wk-warn ${warn.level}"><span class="wk-dot ${warn.level}" aria-hidden="true"></span>${warn.text}</p>
       <div class="wk-chart">
         <div class="wk-plot" aria-hidden="true"><div class="wk-goal" style="bottom:${pct(RULES.sleepYellow)}"><span>${RULES.sleepYellow}시간</span></div></div>
@@ -54,10 +61,20 @@ export default function week(root) {
           </button>`;
         }).join('')}
       </div>
+      </div>
       <div class="spacer"></div>
       <div class="actions"><button class="btn" data-go="/sleep">수면 기록하기</button></div>
     </section>`;
 
+  const estimates = root.querySelector('.wk-estimates');
+  function select(mode) {
+    root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    root.querySelector('.wk-records').hidden = mode !== 'records';
+    estimates.hidden = mode !== 'scores';
+    if (!estimates.hidden && !estimates.childElementCount) showEstimates(estimates, days);
+  }
+  root.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => select(b.dataset.mode); });
+  select(query().saved ? 'records' : 'scores');
   root.querySelector('[data-go]').onclick = () => go('/sleep');
   root.querySelectorAll('.wk-col').forEach((b) => { b.onclick = () => openDay(days[Number(b.dataset.i)], state); });
   // 수면 기록·정정 요청을 저장하고 막 왔으면 그날 막대를 반짝이고 상세를 열어요
