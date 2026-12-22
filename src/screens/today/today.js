@@ -17,6 +17,7 @@ import { statusOf, recordSleep, skipSleep, clearSleep, fromStr } from '../../sal
 import { loadRaw, planWeek } from '../../salus/salus-glue.js';
 import { fmtDT } from '../../salus/src/js/time.js';
 import { getLightReading, saveLightCheck, listLightChecks, LIGHT_SOURCE } from '../../js/light-api.js';
+import { maybeAskConsent } from '../settings/consent.js';
 
 loadStyle(new URL('./today.css', import.meta.url));
 
@@ -68,6 +69,7 @@ export default function today(root) {
       <div class="result"><h1>등록된 근무가 없어요</h1><p>근무표에서 근무를 넣어 주세요</p></div>
       <div class="actions"><button class="btn" data-go="/roster">근무표로 가기</button></div>`;
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
+    maybeAskConsent();
     return;
   }
   const now = new Date();
@@ -252,6 +254,7 @@ export default function today(root) {
   // 햇빛 카드가 있는 날의 확인 기록을 불러온 뒤 그려요
   const days = [...new Set(cards.filter((c) => c.type === 'sun').map((c) => isoOf(c.start).slice(0, 10)))];
   draw();
+  maybeAskConsent();
   if (days.length) Promise.all(days.map(listLightChecks)).then((lists) => { checks.push(...lists.flat()); draw(); }).catch(() => {});
   return () => { active = false; };
 }
