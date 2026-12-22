@@ -54,11 +54,18 @@ function sunCards(now) {
 }
 const lenText = (a, b) => { const m = Math.round((b - a) / 60000); const h = Math.floor(m / 60); return `${h ? `${h}시간` : ''}${m % 60 ? ` ${m % 60}분` : ''}`.trim(); };
 
+const todayBrand = () => `
+  <div class="today-brand">
+    <span class="brand">${logo(28)}쉼표</span>
+    <button class="today-biz" data-go="/biz-test">${icon('badge', 17)}관리자 연동 테스트</button>
+    <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
+  </div>`;
+
 export default function today(root) {
   const state = load();
   const next = nextShift(state);
   if (!next) {
-    root.innerHTML = `<div class="today-brand"><span class="brand">${logo(28)}쉼표</span><button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button></div>
+    root.innerHTML = `${todayBrand()}
       <div class="result"><h1>등록된 근무가 없어요</h1><p>근무표에서 근무를 넣어 주세요</p></div>
       <div class="actions"><button class="btn" data-go="/roster">근무표로 가기</button></div>`;
     root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
@@ -119,17 +126,17 @@ export default function today(root) {
 
   let justSaved = query().saved === 'shift';   // 근무 변동을 저장하고 막 돌아왔어요 (1.6초 동안 반짝)
   if (justSaved) setTimeout(() => { justSaved = false; }, 1600);
+  // 햇빛 확인이 끝나기 전에 연동 테스트 등 다른 화면으로 이동할 수 있어요.
+  let active = true;
   const draw = () => {
+    if (!active) return;
     const c = cards[i];
     const look = LOOK[c.type];
     const action = c.type === 'check' ? '<button class="btn" data-go="/precheck">시작하기</button>'
       : c.type === 'shift' ? '<button class="btn" data-go="/midcheck">근무 중 체크</button>' : '';
     root.innerHTML = `
       <section class="today ${look.page}">
-        <div class="today-brand">
-          <span class="brand">${logo(28)}쉼표</span>
-          <button class="icon-btn" aria-label="설정" data-go="/settings">${icon('gear', 22)}</button>
-        </div>
+        ${todayBrand()}
         <header class="today-head">
           <p>${fmtDay(shiftRange(next).start)}</p>
           <h1 class="${justSaved ? 'just-changed' : ''}">${NAME[next.type] || next.type} 근무 · ${fmtTime(shiftRange(next).start)}${moved ? ' <em>바뀐 시간</em>' : ''}</h1>
@@ -246,4 +253,5 @@ export default function today(root) {
   const days = [...new Set(cards.filter((c) => c.type === 'sun').map((c) => isoOf(c.start).slice(0, 10)))];
   draw();
   if (days.length) Promise.all(days.map(listLightChecks)).then((lists) => { checks.push(...lists.flat()); draw(); }).catch(() => {});
+  return () => { active = false; };
 }
